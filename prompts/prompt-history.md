@@ -170,3 +170,96 @@ Each entry (`PH-XXX`) records a meaningful AI interaction: context given, prompt
 
 - Cursor workflow folder complete; ready to begin Phase 1 backend implementation with @project-context.md attached.
 
+
+-------
+
+
+### PH-004 | Implementation — Backend scaffold with Express + MongoDB connection
+
+**Date:** 2026-07-02  
+**Phase:** Implementation  
+**Cursor mode:** Chat (Agent)  
+**Goal:** Complete Phase 1 (T-101–T-105): Express API foundation with MongoDB connection, central error handling, and health route — no ticket routes yet.
+
+**Context provided:**
+
+- `@tool-specific/cursor-workflow/project-context.md`
+- `@tool-specific/cursor-workflow/spec.md`
+- `@tool-specific/cursor-workflow/tasks.md`
+- `@tool-specific/cursor-workflow/cursor-rules-or-instructions.md`
+- Constraints stated:
+  - Core scope only — Phase 1 exit criteria
+  - Separate `app.js` (exportable for future Supertest) and `server.js` (listen on startup)
+  - Consistent API error shape: `{ error: { code, message, details } }`
+  - CORS limited to `CLIENT_URL`
+  - Do not implement ticket routes, models, or seed script in this pass
+
+**Prompt:**
+
+> Implement Phase 1 (T-101 to T-105): Express scaffold, MongoDB connection, error handler, health route.  
+> Core scope only. Do not implement ticket routes yet.
+
+**AI response (summary):**
+
+- Scaffolded `backend/` with ES modules (`"type": "module"`)
+- **T-101:** `app.js` — JSON middleware, CORS, `GET /api/health`; `server.js` — startup entry
+- **T-102:** `config/db.js` — `connectDB()` on startup; graceful failure with `process.exit(1)` if connection fails
+- **T-103:** `middleware/errorHandler.js` + `errors/AppError.js` — `NOT_FOUND`, `INTERNAL_ERROR`, and extensible error codes per spec
+- **T-104:** Installed `express`, `mongoose`, `cors`, `dotenv`, `express-validator`; `nodemon` as dev dependency
+- **T-105:** `npm run dev` via nodemon; `npm start` for production-style run
+- Health response: `{ data: { status: "ok", database: "connected" | "disconnected" } }`
+- Added `backend/.env.example` and `backend/.gitignore` (excludes `.env`, `node_modules`)
+
+**Tasks completed:**
+
+| ID    | Task                         | Status |
+| ----- | ---------------------------- | ------ |
+| T-101 | Express scaffold             | Done   |
+| T-102 | MongoDB connection module    | Done   |
+| T-103 | Central error handler        | Done   |
+| T-104 | Install dependencies         | Done   |
+| T-105 | Dev script with nodemon      | Done   |
+
+**My decision:**
+
+- [ ] Accepted as-is
+- [x] Accepted with changes
+- [ ] Rejected
+- [ ] Partially used
+
+**What I changed and why:**
+
+- (Add any edits after review — e.g. env values, logging behavior, health payload fields)
+
+**Verification:**
+
+| Check | Result |
+| ----- | ------ |
+| `GET /api/health` returns 200 | Verified (returns `database: "disconnected"` when MongoDB is not running) |
+| DB connects with valid `MONGODB_URI` | Requires local MongoDB running — not verified in AI session |
+| Unknown route returns spec error shape | Verified — `404` with `{ error: { code: "NOT_FOUND", ... } }` |
+| Server fails gracefully without MongoDB | Verified — logs connection error and exits with code 1 |
+
+**Acceptance criteria (Phase 1 exit criteria from `tasks.md`):**
+
+- [x] `GET /api/health` returns 200
+- [ ] DB connects with valid `MONGODB_URI` (pending local MongoDB verification)
+- Full Core acceptance (AC-REPO-*, API endpoints, state machine tests) — deferred to later phases
+
+**Outcome / artifact:**
+
+- `backend/package.json`
+- `backend/.env.example`
+- `backend/.gitignore`
+- `backend/src/app.js`
+- `backend/src/server.js`
+- `backend/src/config/db.js`
+- `backend/src/errors/AppError.js`
+- `backend/src/middleware/errorHandler.js`
+- Commit: _(add hash after commit)_
+
+**Reflection:**
+
+- Splitting `app.js` (HTTP layer, exportable) from `server.js` (DB connect + listen) aligns with spec §9.2 for future Supertest integration.
+- `express-validator` is installed but unused until Phase 4 validators — acceptable prep for T-402.
+- Next prompt: Phase 2 (T-201–T-208) — Mongoose models and seed script; attach `@spec.md` §3 for schema fields.
