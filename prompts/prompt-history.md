@@ -12,19 +12,24 @@ Each entry (`PH-XXX`) records a meaningful AI interaction: context given, prompt
 ## Summary
 
 
-| Metric                | Value                |
-| --------------------- | -------------------- |
-| Entries               | 1                    |
-| Phases covered        | Requirement analysis |
-| AI mistakes corrected | — (none in PH-001)   |
+| Metric                | Value                                                     |
+| --------------------- | --------------------------------------------------------- |
+| Entries               | 6                                                         |
+| Phases covered        | Requirement analysis, Planning, Implementation, Debugging |
+| AI mistakes corrected | Hardcoded Atlas URI in `server.js` (PH-005)               |
 
 
 ## Index
 
 
-| ID             | Phase                           | Topic                                                     | Artifact                                                                                                                                  |
-| -------------- | ------------------------------- | --------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| PH-001PH-002 | Requirement analysisPlanning | Core scope breakdownSpecs, tasks, & acceptance criteria | `docs/requirement-analysis.md``docs/cursor-workflow/specs.md docs/cursor-workflow/tasks.md docs/cursor-workflow/acceptance-criteria.md` |
+| ID     | Phase                | Topic                                       | Artifact                                                                                |
+| ------ | -------------------- | ------------------------------------------- | --------------------------------------------------------------------------------------- |
+| PH-001 | Requirement analysis | Core scope breakdown                        | `docs/requirement-analysis.md`                                                          |
+| PH-002 | Planning             | Specs, tasks, & acceptance criteria         | `tool-specific/cursor-workflow/spec.md`, `tasks.md`, `acceptance-criteria.md`           |
+| PH-003 | Planning             | project-context and cursor rules            | `tool-specific/cursor-workflow/project-context.md`, `cursor-rules-or-instructions.md`   |
+| PH-004 | Implementation       | Backend scaffold — Express + MongoDB        | `backend/src/`*, `backend/package.json`, `backend/.env.example`                         |
+| PH-005 | Debugging            | Atlas MongoDB connection failures (Windows) | `backend/src/server.js`, `backend/src/config/db.js`, `backend/.env.example`             |
+| PH-006 | Implementation       | Mongoose models and seed data (Phase 2)     | `backend/src/models/*`, `backend/src/constants/enums.js`, `backend/src/scripts/seed.js` |
 
 
 ---
@@ -83,9 +88,9 @@ Each entry (`PH-XXX`) records a meaningful AI interaction: context given, prompt
 
 **What I changed and why:**
 
-- **Separate status endpoint:** Kept AI’s recommendation to isolate status transitions from generic ticket updates — avoids bypassing the state machine via a generic PATCH.
+- **Separate status endpoint:** Kept AI's recommendation to isolate status transitions from generic ticket updates — avoids bypassing the state machine via a generic PATCH.
 - **Acting user for Core:** Accepted proposed default (header dropdown + localStorage) since there is no auth UI in Core; will confirm in design.md.
-- **Comment ordering:** Noted AI’s open question — will standardize on oldest-first in design.md for conversation readability.
+- **Comment ordering:** Noted AI's open question — will standardize on oldest-first in design.md for conversation readability.
 - **Test DB approach:** Accepted `mongodb-memory-server` as default for integration tests — document final choice in `testing-notes.md` once scaffold exists.
 - **Did not implement yet:** Requirement analysis only; no code generated in this session (requirement-first workflow).
 
@@ -170,9 +175,7 @@ Each entry (`PH-XXX`) records a meaningful AI interaction: context given, prompt
 
 - Cursor workflow folder complete; ready to begin Phase 1 backend implementation with @project-context.md attached.
 
-
--------
-
+---
 
 ### PH-004 | Implementation — Backend scaffold with Express + MongoDB connection
 
@@ -212,20 +215,22 @@ Each entry (`PH-XXX`) records a meaningful AI interaction: context given, prompt
 
 **Tasks completed:**
 
-| ID    | Task                         | Status |
-| ----- | ---------------------------- | ------ |
-| T-101 | Express scaffold             | Done   |
-| T-102 | MongoDB connection module    | Done   |
-| T-103 | Central error handler        | Done   |
-| T-104 | Install dependencies         | Done   |
-| T-105 | Dev script with nodemon      | Done   |
+
+| ID    | Task                      | Status |
+| ----- | ------------------------- | ------ |
+| T-101 | Express scaffold          | Done   |
+| T-102 | MongoDB connection module | Done   |
+| T-103 | Central error handler     | Done   |
+| T-104 | Install dependencies      | Done   |
+| T-105 | Dev script with nodemon   | Done   |
+
 
 **My decision:**
 
-- [ ] Accepted as-is
-- [x] Accepted with changes
-- [ ] Rejected
-- [ ] Partially used
+- Accepted as-is
+- Accepted with changes
+- Rejected
+- Partially used
 
 **What I changed and why:**
 
@@ -233,17 +238,19 @@ Each entry (`PH-XXX`) records a meaningful AI interaction: context given, prompt
 
 **Verification:**
 
-| Check | Result |
-| ----- | ------ |
-| `GET /api/health` returns 200 | Verified (returns `database: "disconnected"` when MongoDB is not running) |
-| DB connects with valid `MONGODB_URI` | Requires local MongoDB running — not verified in AI session |
-| Unknown route returns spec error shape | Verified — `404` with `{ error: { code: "NOT_FOUND", ... } }` |
-| Server fails gracefully without MongoDB | Verified — logs connection error and exits with code 1 |
+
+| Check                                   | Result                                                                    |
+| --------------------------------------- | ------------------------------------------------------------------------- |
+| `GET /api/health` returns 200           | Verified (returns `database: "disconnected"` when MongoDB is not running) |
+| DB connects with valid `MONGODB_URI`    | Requires local MongoDB running — not verified in AI session               |
+| Unknown route returns spec error shape  | Verified — `404` with `{ error: { code: "NOT_FOUND", ... } }`             |
+| Server fails gracefully without MongoDB | Verified — logs connection error and exits with code 1                    |
+
 
 **Acceptance criteria (Phase 1 exit criteria from `tasks.md`):**
 
-- [x] `GET /api/health` returns 200
-- [ ] DB connects with valid `MONGODB_URI` (pending local MongoDB verification)
+- `GET /api/health` returns 200
+- DB connects with valid `MONGODB_URI` (pending local MongoDB verification)
 - Full Core acceptance (AC-REPO-*, API endpoints, state machine tests) — deferred to later phases
 
 **Outcome / artifact:**
@@ -256,10 +263,201 @@ Each entry (`PH-XXX`) records a meaningful AI interaction: context given, prompt
 - `backend/src/config/db.js`
 - `backend/src/errors/AppError.js`
 - `backend/src/middleware/errorHandler.js`
-- Commit: _(add hash after commit)_
+- Commit: *(add hash after commit)*
 
 **Reflection:**
 
 - Splitting `app.js` (HTTP layer, exportable) from `server.js` (DB connect + listen) aligns with spec §9.2 for future Supertest integration.
 - `express-validator` is installed but unused until Phase 4 validators — acceptable prep for T-402.
 - Next prompt: Phase 2 (T-201–T-208) — Mongoose models and seed script; attach `@spec.md` §3 for schema fields.
+
+---
+
+### PH-005 | Debugging — MongoDB Atlas connection on Windows
+
+**Date:** 2026-07-09  
+**Phase:** Debugging  
+**Cursor mode:** Chat (Ask → Agent)  
+**Goal:** Resolve backend startup failures when connecting to MongoDB Atlas from a Windows dev machine.
+
+**Context provided:**
+
+- `@prompts/prompt-history.md` (PH-004 backend scaffold)
+- Terminal errors from `node src/server.js` / `npm run dev`
+- `backend/.env` with `MONGODB_URI` pointing at Atlas cluster `cluster0.6de3ov8.mongodb.net`
+- Stack: Node.js ES modules (`"type": "module"`), Mongoose 8, MongoDB Atlas
+
+**Symptoms observed (in order):**
+
+
+| #   | Error                                                                  | Root cause                                                                                                |
+| --- | ---------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| 1   | `querySrv ECONNREFUSED _mongodb._tcp.cluster0.6de3ov8.mongodb.net`     | Node.js DNS SRV lookup fails on Windows; `nslookup` succeeds for the same SRV record                      |
+| 2   | `File is a CommonJS module; it may be converted to an ES module`       | `server.js` overwritten with `require()` while `package.json` declares `"type": "module"`                 |
+| 3   | `MongooseError: uri parameter ... got "undefined"`                     | Hardcoded `mongoose.connect()` bypassed `dotenv` / wrong env var name (`MONGO_URI` vs `MONGODB_URI`)      |
+| 4   | `MongooseServerSelectionError` on `cluster0.6de3ov8.mongodb.net:27017` | Invalid URI: `mongodb://` used with Atlas **cluster hostname** instead of shard hosts or `mongodb+srv://` |
+
+
+**Prompts (session arc):**
+
+> Steps for MongoDB connection and planned DB schema
+
+> Fix CommonJS / ES module warning in `server.js`
+
+> Fix terminal error: `querySrv ECONNREFUSED` / `MongooseServerSelectionError`
+
+**AI response (summary):**
+
+- Diagnosed DNS mismatch: Windows `nslookup` resolves Atlas SRV records, but Node `dns.resolveSrv` returns `ECONNREFUSED`
+- Identified anti-patterns introduced during manual debugging:
+  - Credentials and connection string hardcoded in `server.js` (security risk)
+  - Duplicate `mongoose.connect()` bypassing `connectDB()` and `app.js`
+  - Wrong standard URI format (`mongodb://user:pass@cluster0.xxx.mongodb.net` — cluster hostname is not a valid direct host)
+- **Fixes applied:**
+  - Restored `server.js` to ES module entry point using `connectDB()` + exported `app`
+  - Enhanced `config/db.js`:
+    - Reads `MONGODB_URI` from `.env` only
+    - Tries `mongodb+srv://` first
+    - On SRV DNS failure, auto-builds standard `mongodb://` URI using `nslookup` shard host resolution
+    - Prints Atlas troubleshooting checklist (IP whitelist, paused cluster, URL-encoding, URI format)
+  - Updated `backend/.env.example` with Atlas vs local URI guidance (placeholders only)
+
+**My decision:** [x] Accepted with changes
+
+**What I changed and why:**
+
+- **Removed hardcoded credentials from `server.js`:** Secrets belong in `.env` only; password had been committed to source during manual edits — rotate in Atlas.
+- **SRV → standard URI fallback in `db.js`:** Pragmatic Windows workaround when Node DNS cannot resolve `mongodb+srv` but system `nslookup` can.
+- **Atlas IP whitelist:** Must be configured manually in Atlas Network Access — code cannot fix blocked IPs.
+- **Did not switch to local MongoDB:** Kept Atlas as target; local `mongodb://localhost:27017/support_tickets` remains documented fallback in `.env.example`.
+
+**Verification:**
+
+
+| Check                                                           | Result                                                             |
+| --------------------------------------------------------------- | ------------------------------------------------------------------ |
+| `server.js` uses ES `import` / `export`                         | Fixed                                                              |
+| No credentials in source files                                  | Fixed (verify `git log` / rotate password if previously committed) |
+| `nslookup -type=SRV _mongodb._tcp.cluster0.6de3ov8.mongodb.net` | Succeeds — returns shard hostnames                                 |
+| Node `dns.resolveSrv` for same record                           | Fails with `ECONNREFUSED` (confirms need for fallback)             |
+| `npm run dev` with Atlas + IP whitelisted                       | Pending manual verification on developer machine                   |
+
+
+**Outcome / artifact:**
+
+- `backend/src/server.js` — restored thin startup wrapper
+- `backend/src/config/db.js` — SRV fallback + troubleshooting messages
+- `backend/.env.example` — Atlas/local URI documentation.
+
+**Lessons learned:**
+
+- `mongodb+srv://` and `mongodb://` are not interchangeable — never use the cluster hostname with plain `mongodb://`
+- On Windows, Node and system DNS can disagree on SRV resolution; standard URI or `nslookup`-based fallback may be required
+- Debugging connection issues by editing `server.js` inline caused scope creep (duplicate routes, CJS/ESM mix, leaked credentials) — keep connection logic in `config/db.js`
+- Atlas "IP not whitelisted" message can appear even when the real issue is a malformed connection string
+
+**Reflection:**
+
+- Classic AI iteration case: first implementation (PH-004) was correct; manual edits during connection troubleshooting introduced regressions that required a second AI pass to unwind.
+- Next: confirm Atlas Network Access, rotate exposed password, verify `GET /api/health` shows `"database": "connected"`, then proceed to Phase 2 (Mongoose models + seed).
+
+---
+
+### PH-006 | Implementation — Mongoose models and seed data (Phase 2)
+
+**Date:** 2026-07-09  
+**Phase:** Implementation  
+**Cursor mode:** Chat (Agent)  
+**Goal:** Complete Phase 2 (T-201–T-207): Mongoose schemas for User, Ticket, and Comment per spec, with indexes and a seed script.
+
+**Context provided:**
+
+- `@tool-specific/cursor-workflow/project-context.md`
+- `@tool-specific/cursor-workflow/spec.md` (§3 Data Model)
+- `@tool-specific/cursor-workflow/tasks.md` (Phase 2)
+- `@docs/requirement-analysis.md` (§5 Domain Model)
+- Prerequisites: Phase 1 backend scaffold (PH-004) and working Atlas connection (PH-005)
+
+**Prompt:**
+
+> Cool, now I have to make model and schema for db as per the requirement-analysis.md and make necessary changes wherever required.
+
+**AI response (summary):**
+
+- **T-201:** `models/User.js` — name, email (unique, lowercase), role enum (`agent` | `lead` | `admin`); timestamps
+- **T-202:** `models/Ticket.js` — title, description, priority, status, `assignedTo`, `createdBy`; defaults per spec
+- **T-203:** `models/Comment.js` — ticketId, message, createdBy; `createdAt` only (no `updatedAt`)
+- **T-204:** Ticket indexes — `{ status: 1 }`, `{ assignedTo: 1 }`, text index on title + description
+- **T-205:** Comment index — `{ ticketId: 1, createdAt: 1 }`
+- **T-206:** `scripts/seed.js` — clear + insert strategy; 3 users, 5 tickets (mixed statuses/priorities), 3 comments
+- **T-207:** `npm run seed` script in `package.json`
+- **Shared constants:** `constants/enums.js` — `ROLES`, `PRIORITIES`, `STATUSES` (single source of truth)
+- **Barrel export:** `models/index.js` for clean imports in seed and future services
+
+**Tasks completed:**
+
+| ID    | Task                    | Status |
+| ----- | ----------------------- | ------ |
+| T-201 | User Mongoose model     | Done   |
+| T-202 | Ticket Mongoose model   | Done   |
+| T-203 | Comment Mongoose model  | Done   |
+| T-204 | Ticket indexes          | Done   |
+| T-205 | Comment index           | Done   |
+| T-206 | Seed script             | Done   |
+| T-207 | `npm run seed` script   | Done   |
+| T-208 | Verify seed in MongoDB  | Done   |
+
+**My decision:** [x] Accepted with changes
+
+**What I changed and why:**
+
+- (Add any edits after review — e.g. seed ticket titles, email domains, collection names)
+
+**Verification:**
+
+| Check | Result |
+| ----- | ------ |
+| `npm run seed` exits 0 | Verified |
+| 3 users inserted (agent, lead, admin) | Verified |
+| 5 tickets with mixed statuses/priorities | Verified |
+| 3 comments across tickets | Verified |
+| Data visible in Atlas `support_tickets` DB | Verified via seed output; confirm in Compass if desired |
+| Schema field constraints match spec §3 | Aligned — lengths, enums, refs, indexes |
+
+**Seed data summary:**
+
+| Users | Roles |
+| ----- | ----- |
+| Alice Agent, Bob Lead, Carol Admin | agent, lead, admin |
+
+| Ticket | Status | Priority |
+| ------ | ------ | -------- |
+| Login page broken | open | high |
+| Email notifications delayed | in_progress | medium |
+| Database backup failing | resolved | critical |
+| UI typo on dashboard | closed | low |
+| API timeout on reports | cancelled | high |
+
+**Acceptance criteria (Phase 2 exit criteria from `tasks.md`):**
+
+- [x] `npm run seed` populates database
+- [x] ≥3 users, ≥5 tickets, ≥3 comments
+- [x] Data persists in MongoDB (Atlas)
+
+**Outcome / artifact:**
+
+- `backend/src/constants/enums.js`
+- `backend/src/models/User.js`
+- `backend/src/models/Ticket.js`
+- `backend/src/models/Comment.js`
+- `backend/src/models/index.js`
+- `backend/src/scripts/seed.js`
+- `backend/package.json` — added `"seed"` script
+- Commit: _(add hash after commit)_
+
+**Reflection:**
+
+- Centralizing enums in `constants/enums.js` prepares Phase 3 (`statusTransition.js`) and Phase 4 validators without scattered string literals.
+- Seed uses `deleteMany` then `insertMany` — simple for dev; re-running `npm run seed` resets data to a known baseline.
+- Next: Phase 3 (T-301–T-305) — `statusTransition.js` service before ticket API routes.
+
