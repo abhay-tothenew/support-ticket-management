@@ -12,24 +12,26 @@ Each entry (`PH-XXX`) records a meaningful AI interaction: context given, prompt
 ## Summary
 
 
-| Metric                | Value                                                     |
-| --------------------- | --------------------------------------------------------- |
-| Entries               | 6                                                         |
-| Phases covered        | Requirement analysis, Planning, Implementation, Debugging |
-| AI mistakes corrected | Hardcoded Atlas URI in `server.js` (PH-005)               |
+| Metric                | Value                                                                                         |
+| --------------------- | --------------------------------------------------------------------------------------------- |
+| Entries               | 8                                                                                             |
+| Phases covered        | Requirement analysis, Planning, Implementation, Debugging                                     |
+| AI mistakes corrected | Hardcoded Atlas URI in `server.js` (PH-005); invalid `mongodb://@cluster0` in `.env` (PH-008) |
 
 
 ## Index
 
 
-| ID     | Phase                | Topic                                       | Artifact                                                                                |
-| ------ | -------------------- | ------------------------------------------- | --------------------------------------------------------------------------------------- |
-| PH-001 | Requirement analysis | Core scope breakdown                        | `docs/requirement-analysis.md`                                                          |
-| PH-002 | Planning             | Specs, tasks, & acceptance criteria         | `tool-specific/cursor-workflow/spec.md`, `tasks.md`, `acceptance-criteria.md`           |
-| PH-003 | Planning             | project-context and cursor rules            | `tool-specific/cursor-workflow/project-context.md`, `cursor-rules-or-instructions.md`   |
-| PH-004 | Implementation       | Backend scaffold — Express + MongoDB        | `backend/src/`*, `backend/package.json`, `backend/.env.example`                         |
-| PH-005 | Debugging            | Atlas MongoDB connection failures (Windows) | `backend/src/server.js`, `backend/src/config/db.js`, `backend/.env.example`             |
-| PH-006 | Implementation       | Mongoose models and seed data (Phase 2)     | `backend/src/models/*`, `backend/src/constants/enums.js`, `backend/src/scripts/seed.js` |
+| ID     | Phase                | Topic                                           | Artifact                                                                                |
+| ------ | -------------------- | ----------------------------------------------- | --------------------------------------------------------------------------------------- |
+| PH-001 | Requirement analysis | Core scope breakdown                            | `docs/requirement-analysis.md`                                                          |
+| PH-002 | Planning             | Specs, tasks, & acceptance criteria             | `tool-specific/cursor-workflow/spec.md`, `tasks.md`, `acceptance-criteria.md`           |
+| PH-003 | Planning             | project-context and cursor rules                | `tool-specific/cursor-workflow/project-context.md`, `cursor-rules-or-instructions.md`   |
+| PH-004 | Implementation       | Backend scaffold — Express + MongoDB            | `backend/src/`*, `backend/package.json`, `backend/.env.example`                         |
+| PH-005 | Debugging            | Atlas MongoDB connection failures (Windows)     | `backend/src/server.js`, `backend/src/config/db.js`, `backend/.env.example`             |
+| PH-006 | Implementation       | Mongoose models and seed data (Phase 2)         | `backend/src/models/`*, `backend/src/constants/enums.js`, `backend/src/scripts/seed.js` |
+| PH-007 | Implementation       | State machine service (Phase 3)                 | `backend/src/services/statusTransition.js`, `backend/src/errors/TransitionError.js`     |
+| PH-008 | Debugging            | Atlas connection fix — iteration 2 (Debug mode) | `backend/src/config/db.js`, `backend/.env`, `backend/.env.example`                      |
 
 
 ---
@@ -263,7 +265,6 @@ Each entry (`PH-XXX`) records a meaningful AI interaction: context given, prompt
 - `backend/src/config/db.js`
 - `backend/src/errors/AppError.js`
 - `backend/src/middleware/errorHandler.js`
-- Commit: *(add hash after commit)*
 
 **Reflection:**
 
@@ -396,16 +397,18 @@ Each entry (`PH-XXX`) records a meaningful AI interaction: context given, prompt
 
 **Tasks completed:**
 
-| ID    | Task                    | Status |
-| ----- | ----------------------- | ------ |
-| T-201 | User Mongoose model     | Done   |
-| T-202 | Ticket Mongoose model   | Done   |
-| T-203 | Comment Mongoose model  | Done   |
-| T-204 | Ticket indexes          | Done   |
-| T-205 | Comment index           | Done   |
-| T-206 | Seed script             | Done   |
-| T-207 | `npm run seed` script   | Done   |
-| T-208 | Verify seed in MongoDB  | Done   |
+
+| ID    | Task                   | Status |
+| ----- | ---------------------- | ------ |
+| T-201 | User Mongoose model    | Done   |
+| T-202 | Ticket Mongoose model  | Done   |
+| T-203 | Comment Mongoose model | Done   |
+| T-204 | Ticket indexes         | Done   |
+| T-205 | Comment index          | Done   |
+| T-206 | Seed script            | Done   |
+| T-207 | `npm run seed` script  | Done   |
+| T-208 | Verify seed in MongoDB | Done   |
+
 
 **My decision:** [x] Accepted with changes
 
@@ -415,34 +418,40 @@ Each entry (`PH-XXX`) records a meaningful AI interaction: context given, prompt
 
 **Verification:**
 
-| Check | Result |
-| ----- | ------ |
-| `npm run seed` exits 0 | Verified |
-| 3 users inserted (agent, lead, admin) | Verified |
-| 5 tickets with mixed statuses/priorities | Verified |
-| 3 comments across tickets | Verified |
+
+| Check                                      | Result                                                  |
+| ------------------------------------------ | ------------------------------------------------------- |
+| `npm run seed` exits 0                     | Verified                                                |
+| 3 users inserted (agent, lead, admin)      | Verified                                                |
+| 5 tickets with mixed statuses/priorities   | Verified                                                |
+| 3 comments across tickets                  | Verified                                                |
 | Data visible in Atlas `support_tickets` DB | Verified via seed output; confirm in Compass if desired |
-| Schema field constraints match spec §3 | Aligned — lengths, enums, refs, indexes |
+| Schema field constraints match spec §3     | Aligned — lengths, enums, refs, indexes                 |
+
 
 **Seed data summary:**
 
-| Users | Roles |
-| ----- | ----- |
+
+| Users                              | Roles              |
+| ---------------------------------- | ------------------ |
 | Alice Agent, Bob Lead, Carol Admin | agent, lead, admin |
 
-| Ticket | Status | Priority |
-| ------ | ------ | -------- |
-| Login page broken | open | high |
-| Email notifications delayed | in_progress | medium |
-| Database backup failing | resolved | critical |
-| UI typo on dashboard | closed | low |
-| API timeout on reports | cancelled | high |
+
+
+| Ticket                      | Status      | Priority |
+| --------------------------- | ----------- | -------- |
+| Login page broken           | open        | high     |
+| Email notifications delayed | in_progress | medium   |
+| Database backup failing     | resolved    | critical |
+| UI typo on dashboard        | closed      | low      |
+| API timeout on reports      | cancelled   | high     |
+
 
 **Acceptance criteria (Phase 2 exit criteria from `tasks.md`):**
 
-- [x] `npm run seed` populates database
-- [x] ≥3 users, ≥5 tickets, ≥3 comments
-- [x] Data persists in MongoDB (Atlas)
+- `npm run seed` populates database
+- ≥3 users, ≥5 tickets, ≥3 comments
+- Data persists in MongoDB (Atlas)
 
 **Outcome / artifact:**
 
@@ -453,11 +462,205 @@ Each entry (`PH-XXX`) records a meaningful AI interaction: context given, prompt
 - `backend/src/models/index.js`
 - `backend/src/scripts/seed.js`
 - `backend/package.json` — added `"seed"` script
-- Commit: _(add hash after commit)_
 
 **Reflection:**
 
 - Centralizing enums in `constants/enums.js` prepares Phase 3 (`statusTransition.js`) and Phase 4 validators without scattered string literals.
 - Seed uses `deleteMany` then `insertMany` — simple for dev; re-running `npm run seed` resets data to a known baseline.
 - Next: Phase 3 (T-301–T-305) — `statusTransition.js` service before ticket API routes.
+
+---
+
+### PH-007 | Implementation — State machine service (Phase 3)
+
+**Date:** 2026-07-10  
+**Phase:** Implementation  
+**Cursor mode:** Chat (Agent)  
+**Goal:** Complete Phase 3 (T-301–T-305): isolated status transition service with no HTTP or database dependencies.
+
+**Context provided:**
+
+- `@tool-specific/cursor-workflow/project-context.md`
+- `@tool-specific/cursor-workflow/spec.md` (§4 Status State Machine)
+- `@tool-specific/cursor-workflow/tasks.md` (Phase 3)
+- `@backend/src/constants/enums.js` — shared `STATUSES` enum
+- Constraints stated:
+  - Pure logic only — no routes, no Mongoose
+  - Invalid transitions must use code `INVALID_STATUS_TRANSITION`
+  - Reuse existing error patterns (`AppError` hierarchy)
+
+**Prompt:**
+
+> Implement Phase 3 (T-301–T-305): statusTransition.js service only.  
+> No routes yet. Include getAllowedTransitions, canTransition, assertValidTransition.
+
+**AI response (summary):**
+
+- **T-301:** `ALLOWED_TRANSITIONS` map per spec §4.1 (frozen object)
+- **T-302:** `getAllowedTransitions(currentStatus)` — returns valid next statuses; empty array for unknown status
+- **T-303:** `canTransition(fromStatus, toStatus)` — boolean check via allowed list
+- **T-304:** `assertValidTransition(fromStatus, toStatus)` — throws `TransitionError` on invalid move
+- **T-305:** Exported terminal constants — `TERMINAL_STATUSES`, `STATUS_CLOSED`, `STATUS_CANCELLED`
+- **T-304 support:** `errors/TransitionError.js` extends `AppError` with HTTP 400 and `details: { fromStatus, toStatus }`
+
+**Transition map implemented:**
+
+```
+open         → in_progress, cancelled
+in_progress  → resolved, cancelled
+resolved     → closed
+closed       → (terminal)
+cancelled    → (terminal)
+```
+
+**Tasks completed:**
+
+
+| ID    | Task                      | Status |
+| ----- | ------------------------- | ------ |
+| T-301 | `ALLOWED_TRANSITIONS` map | Done   |
+| T-302 | `getAllowedTransitions()` | Done   |
+| T-303 | `canTransition()`         | Done   |
+| T-304 | `assertValidTransition()` | Done   |
+| T-305 | Terminal state constants  | Done   |
+
+
+**My decision:** [x] Accepted with changes
+
+**What I changed and why:**
+
+- (Add any edits after review)
+
+**Verification:**
+
+
+| Check                          | Expected                       | Result                           |
+| ------------------------------ | ------------------------------ | -------------------------------- |
+| Valid: open → in_progress      | `canTransition` true; no throw | Pending manual / Phase 5 tests   |
+| Valid: in_progress → resolved  | `canTransition` true           | Pending                          |
+| Valid: resolved → closed       | `canTransition` true           | Pending                          |
+| Valid: open → cancelled        | `canTransition` true           | Pending                          |
+| Valid: in_progress → cancelled | `canTransition` true           | Pending                          |
+| Invalid: open → resolved       | throws `TransitionError`       | Pending                          |
+| Invalid: closed → open         | throws `TransitionError`       | Pending                          |
+| Error code on throw            | `INVALID_STATUS_TRANSITION`    | Implemented in `TransitionError` |
+| No Express/Mongoose imports    | Pure service                   | Verified by inspection           |
+
+
+**Acceptance criteria (Phase 3 exit criteria from `tasks.md`):**
+
+- Service is pure logic — no HTTP dependencies
+- Ready for integration tests (Phase 5, TC-SM-01–11)
+
+**Outcome / artifact:**
+
+- `backend/src/services/statusTransition.js`
+- `backend/src/errors/TransitionError.js`
+
+**Reflection:**
+
+- `TransitionError` extending `AppError` means existing `errorHandler` middleware will format 400 responses correctly once routes call `assertValidTransition`.
+- `getAllowedTransitions` can be mirrored on the frontend later for status action buttons (UX only — backend remains source of truth).
+- Next: Phase 4 (T-401–T-415) — ticket API routes; status changes **only** via `PATCH /api/tickets/:id/status`.
+
+---
+
+### PH-008 | Debugging — Atlas MongoDB connection fix (iteration 2, Debug mode)
+
+**Date:** 2026-07-10  
+**Phase:** Debugging  
+**Cursor mode:** Debug (Agent) — runtime log evidence required  
+**Goal:** Resolve recurring Atlas connection failures after user added current IP to Network Access; extend PH-005 fix with runtime proof.
+
+**Context provided:**
+
+- `@prompts/prompt-history.md` (PH-005 prior Atlas debugging)
+- Terminal errors: `MongooseServerSelectionError` (IP whitelist message), earlier `SSL alert number 80`
+- `backend/.env` with Atlas cluster `cluster0.6de3ov8.mongodb.net`
+- User action: added current IPv4 address in Atlas Network Access
+
+**Prompts (session arc):**
+
+> Atlas connection error after adding IP to access list — why still failing?
+
+> Issue reproduced, please proceed (Debug mode)
+
+> The issue has been fixed. Please clean up the instrumentation.
+
+**Symptoms observed:**
+
+
+| #   | Error                                                                     | Root cause (proven by logs)                                                                   |
+| --- | ------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| 1   | `MongooseServerSelectionError` — IP not whitelisted                       | Misleading when URI is wrong; also genuine IP block in some runs                              |
+| 2   | `SSL alert number 80`                                                     | Often Atlas TLS rejection when IP blocked or URI invalid                                      |
+| 3   | No `mongodb+srv` fallback warning in terminal                             | PH-005 fallback never triggered                                                               |
+| 4   | `scheme: "mongodb"`, `host: "cluster0.6de3ov8.mongodb.net"` in debug logs | `.env` used invalid `mongodb://@cluster0...` (PH-005 symptom #4)                              |
+| 5   | `canFallback: false` on first failure                                     | Mongoose wraps SRV DNS errors as `MongooseServerSelectionError` without `querySrv` in message |
+
+
+**Debug hypotheses tested:**
+
+
+| ID  | Hypothesis                                      | Result                                                                      |
+| --- | ----------------------------------------------- | --------------------------------------------------------------------------- |
+| H-A | PH-005 same: Node SRV DNS fails on Windows      | **CONFIRMED** — `nodeSrvResolvable: false`                                  |
+| H-B | Fallback URI missing `replicaSet`               | **CONFIRMED → FIXED** — `replicaSet: "atlas-bql71y-shard-0"`, 3 shard hosts |
+| H-C | IP still blocked after whitelist                | **PARTIAL** — failed before fix; succeeded after URI fix + Atlas access     |
+| H-D | Fallback never ran due to bad `.env` URI scheme | **CONFIRMED** — `upgradedFromBadStandard: true`                             |
+| H-E | nslookup shard resolution fails                 | **REJECTED** — `resolvedShardCount: 3`                                      |
+
+
+**AI response (summary):**
+
+- Used Debug mode instrumentation in `db.js` → `debug-cc56f7.log` (NDJSON)
+- **Root cause:** `.env` had `mongodb://user:pass@cluster0.xxx.mongodb.net` instead of `mongodb+srv://` or shard-based standard URI; PH-005 fallback only triggered on `mongodb+srv` + raw `querySrv` errors, but Mongoose surfaces `MongooseServerSelectionError` instead
+- **Fixes in `config/db.js`:**
+  - `normalizeAtlasUri()` — detect invalid `mongodb://@cluster0...` and upgrade to SRV template
+  - Proactive standard URI path when Node SRV DNS fails OR bad standard URI detected
+  - `resolveReplicaSetWithNslookup()` — add `replicaSet` from Atlas TXT record
+  - Reactive fallback on `MongooseServerSelectionError` for `mongodb+srv` URIs
+- `**.env` corrected** to `mongodb+srv://.../support_tickets?retryWrites=true&w=majority`
+- `**.env.example`** — added warning against `mongodb://@cluster0...`
+- Debug instrumentation removed after verified success
+
+**Verification (runtime evidence):**
+
+
+| Check                                                 | Result                                                       |
+| ----------------------------------------------------- | ------------------------------------------------------------ |
+| Pre-fix log: `canFallback: false`, bad URI scheme     | Confirmed in `debug-cc56f7.log`                              |
+| Post-fix log: `proactive-fallback-success`            | Confirmed — line with `path: "proactive-standard-fallback"`  |
+| Terminal: `MongoDB connected (standard URI fallback)` | Confirmed                                                    |
+| Terminal: `Server listening on port 5000`             | Confirmed                                                    |
+| Instrumentation cleanup                               | `debug-cc56f7.log` deleted; no debug fetch/append in `db.js` |
+
+
+**My decision:** [x] Accepted with changes
+
+**What I changed and why:**
+
+- **Kept PH-005 nslookup fallback** — still required on Windows when Node cannot resolve SRV
+- **Added bad-URI detection** — user had regressed `.env` to invalid `mongodb://@cluster0...` format
+- **Added replicaSet from TXT** — complete Atlas standard connection string
+- **Rotating Atlas password recommended** — credentials appeared in terminal during manual debugging (PH-005)
+
+**Outcome / artifact:**
+
+- `backend/src/config/db.js` — Atlas URI normalization + proactive/reactive fallback
+- `backend/.env` — corrected to `mongodb+srv` format
+- `backend/.env.example` — URI format warning
+
+**Lessons learned:**
+
+- Atlas "IP not whitelisted" message is misleading when the connection string is malformed
+- Mongoose 8 does not expose `querySrv` on the top-level error — proactive SRV probe or treat `MongooseServerSelectionError` as fallback trigger for `mongodb+srv`
+- Debug mode with NDJSON logs quickly distinguished URI bug (H-D) from IP block (H-C)
+- Manual `.env` edits during troubleshooting can reintroduce PH-005 anti-patterns — keep connection logic in `config/db.js` only
+
+**Reflection:**
+
+- PH-005 fix was directionally correct but incomplete until bad `mongodb://` URIs and Mongoose error wrapping were handled.
+- Connection now works with automatic upgrade path even if `.env` uses wrong scheme.
+- Next: Phase 4 (T-401–T-415) — ticket API routes.
 

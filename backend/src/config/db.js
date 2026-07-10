@@ -1,12 +1,11 @@
 import { execSync } from 'node:child_process';
+import dns from 'node:dns/promises';
 import mongoose from 'mongoose';
 
 const CONNECT_OPTIONS = {
   serverSelectionTimeoutMS: 15000,
 };
 
-
-//JUST FOR TROUBLESHOOTING PURPOSES, DO NOT USE IN PRODUCTION
 function getSrvTroubleshootingMessage() {
   return [
     'Could not connect to MongoDB Atlas.',
@@ -19,8 +18,56 @@ function getSrvTroubleshootingMessage() {
   ].join('\n');
 }
 
+function extractHostnameFromUri(uri) {
+  const match = uri.match(/^mongodb(?:\+srv)?:\/\/(?:[^@]+@)?([^/?,]+)/);
+  return match?.[1] ?? '';
+}
 
-// Parses the output of `nslookup -type=SRV` to extract hostnames.
+function isAtlasClusterSeedHostname(hostname) {
+  return (
+    /\.mongodb\.net$/i.test(hostname) &&
+    /^cluster\d+\./i.test(hostname) &&
+    !hostname.includes('-shard-')
+  );
+}
+
+function getClusterHostFromSrvUri(srvUri) {
+  return new URL(srvUri.replace('mongodb+srv://', 'https://')).hostname;
+}
+
+function normalizeAtlasUri(rawUri) {
+  if (rawUri.startsWith('mongodb+srv://')) {
+    return {
+      srvUri: rawUri,
+      upgradedFromBadStandard: false,
+    };
+  }
+
+  if (rawUri.startsWith('mongodb://')) {
+    const hostname = extractHostnameFromUri(rawUri);
+    if (isAtlasClusterSeedHostname(hostname)) {
+      return {
+        srvUri: rawUri.replace(/^mongodb:\/\//, 'mongodb+srv://'),
+        upgradedFromBadStandard: true,
+      };
+    }
+  }
+
+  return {
+    srvUri: null,
+    upgradedFromBadStandard: false,
+  };
+}
+
+async function nodeCanResolveSrv(clusterHost) {
+  try {
+    await dns.resolveSrv(`_mongodb._tcp.${clusterHost}`);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 function parseSrvNslookupOutput(output) {
   const hosts = [];
   const lines = output.split(/\r?\n/);
@@ -51,6 +98,19 @@ function resolveSrvHostsWithNslookup(clusterHost) {
   return hosts;
 }
 
+function resolveReplicaSetWithNslookup(clusterHost) {
+  try {
+    const output = execSync(`nslookup -type=TXT ${clusterHost}`, {
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+    });
+    const match = output.match(/replicaSet=([^&\s"]+)/i);
+    return match?.[1] ?? null;
+  } catch {
+    return null;
+  }
+}
+
 function toStandardAtlasUri(srvUri) {
   const parsed = new URL(srvUri.replace('mongodb+srv://', 'https://'));
   const credentials = parsed.username
@@ -67,6 +127,11 @@ function toStandardAtlasUri(srvUri) {
   }
   if (!params.has('w')) {
     params.set('w', 'majority');
+  }
+
+  const replicaSet = resolveReplicaSetWithNslookup(clusterHost);
+  if (replicaSet && !params.has('replicaSet')) {
+    params.set('replicaSet', replicaSet);
   }
 
   const shardHosts = resolveSrvHostsWithNslookup(clusterHost)
@@ -88,50 +153,89 @@ function isServerSelectionError(error) {
   return error?.name === 'MongooseServerSelectionError';
 }
 
-export async function connectDB() {
-  let uri = process.env.MONGODB_URI;
+function shouldUseStandardUriFallback(srvUri, error) {
+  if (!srvUri.startsWith('mongodb+srv://')) {
+    return false;
+  }
 
-  if (!uri) {
+  return isSrvLookupError(error) || isServerSelectionError(error);
+}
+
+async function connectWithStandardUriFallback(srvUri) {
+  const standardUri = toStandardAtlasUri(srvUri);
+
+  await mongoose.disconnect().catch(() => {});
+  await mongoose.connect(standardUri, CONNECT_OPTIONS);
+}
+
+export async function connectDB() {
+  const rawUri = process.env.MONGODB_URI;
+
+  if (!rawUri) {
     throw new Error(
       'MONGODB_URI environment variable is not set. Copy backend/.env.example to backend/.env.'
     );
   }
 
-  try {
-    await mongoose.connect(uri, CONNECT_OPTIONS);
+  const atlasUri = normalizeAtlasUri(rawUri);
+
+  if (!atlasUri.srvUri) {
+    await mongoose.connect(rawUri, CONNECT_OPTIONS);
     console.log('MongoDB connected');
     return;
-  } catch (error) {
-    const canConvertSrv =
-      uri.startsWith('mongodb+srv://') && isSrvLookupError(error);
+  }
 
-    if (!canConvertSrv) {
+  const clusterHost = getClusterHostFromSrvUri(atlasUri.srvUri);
+  const nodeSrvResolvable = await nodeCanResolveSrv(clusterHost);
+  const mustUseStandardUri =
+    atlasUri.upgradedFromBadStandard || !nodeSrvResolvable;
+
+  if (mustUseStandardUri) {
+    const reason = atlasUri.upgradedFromBadStandard
+      ? 'Invalid mongodb:// URI uses Atlas cluster hostname; upgrading to shard-based standard URI...'
+      : 'Node DNS cannot resolve mongodb+srv; using standard connection string...';
+    console.warn(reason);
+
+    try {
+      await connectWithStandardUriFallback(atlasUri.srvUri);
+      console.log('MongoDB connected (standard URI fallback)');
+      return;
+    } catch (error) {
+      console.error(getSrvTroubleshootingMessage());
+      console.error('MongoDB connection error:', error.message);
+      throw error;
+    }
+  }
+
+  try {
+    await mongoose.connect(atlasUri.srvUri, CONNECT_OPTIONS);
+    console.log('MongoDB connected');
+  } catch (error) {
+    if (!shouldUseStandardUriFallback(atlasUri.srvUri, error)) {
       console.error(getSrvTroubleshootingMessage());
       console.error('MongoDB connection error:', error.message);
       throw error;
     }
 
     console.warn(
-      'mongodb+srv DNS lookup failed in Node; retrying with standard connection string...'
+      'mongodb+srv connection failed; retrying with standard connection string...'
     );
-  }
 
-  try {
-    uri = toStandardAtlasUri(process.env.MONGODB_URI);
-    console.log("----->",uri);
-    await mongoose.connect(uri, CONNECT_OPTIONS);
-    console.log('MongoDB connected (standard URI fallback)');
-  } catch (error) {
-    console.error(getSrvTroubleshootingMessage());
-    console.error('MongoDB connection error:', error.message);
+    try {
+      await connectWithStandardUriFallback(atlasUri.srvUri);
+      console.log('MongoDB connected (standard URI fallback)');
+    } catch (fallbackError) {
+      console.error(getSrvTroubleshootingMessage());
+      console.error('MongoDB connection error:', fallbackError.message);
 
-    if (isServerSelectionError(error)) {
-      console.error(
-        'Hint: if using Atlas, whitelist your IP under Network Access in the Atlas dashboard.'
-      );
+      if (isServerSelectionError(fallbackError)) {
+        console.error(
+          'Hint: if using Atlas, whitelist your IP under Network Access in the Atlas dashboard.'
+        );
+      }
+
+      throw fallbackError;
     }
-
-    throw error;
   }
 }
 
