@@ -3,6 +3,8 @@ import cors from 'cors';
 
 import { isDatabaseConnected } from './config/db.js';
 import { notFoundHandler, errorHandler } from './middleware/errorHandler.js';
+import usersRouter from './routes/users.js';
+import ticketsRouter from './routes/tickets.js';
 
 const app = express();
 
@@ -22,6 +24,9 @@ app.get('/api/health', (req, res) => {
     },
   });
 });
+
+app.use('/api/users', usersRouter);
+app.use('/api/tickets', ticketsRouter);
 
 app.use(notFoundHandler);
 app.use(errorHandler);

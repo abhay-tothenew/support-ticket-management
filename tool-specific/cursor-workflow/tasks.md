@@ -1,7 +1,7 @@
 # Implementation Tasks — Support Ticket Management System
 
 **Version:** 1.0  
-**Status:** Ready to execute  
+**Status:** In progress  
 **Spec reference:** `tool-specific/cursor-workflow/spec.md`  
 **Acceptance reference:** `tool-specific/cursor-workflow/acceptance-criteria.md`
 
@@ -39,11 +39,11 @@
 
 | ID    | Task                                         | Status | Notes                                                    |
 | ----- | -------------------------------------------- | ------ | -------------------------------------------------------- |
-| T-101 | Scaffold Express app (`app.js`, `server.js`) | [ ]    | JSON middleware, CORS, health route                      |
-| T-102 | MongoDB connection module (`config/db.js`)   | [ ]    | Connect on startup; graceful error                       |
-| T-103 | Central error handler middleware             | [ ]    | Consistent `{ error: { code, message, details } }` shape |
-| T-104 | Install dependencies                         | [ ]    | express, mongoose, cors, dotenv, express-validator       |
-| T-105 | Dev script with nodemon                      | [ ]    | `npm run dev`                                            |
+| T-101 | Scaffold Express app (`app.js`, `server.js`) | [x]    | JSON middleware, CORS, health route                      |
+| T-102 | MongoDB connection module (`config/db.js`)   | [x]    | Connect on startup; graceful error                       |
+| T-103 | Central error handler middleware             | [x]    | Consistent `{ error: { code, message, details } }` shape |
+| T-104 | Install dependencies                         | [x]    | express, mongoose, cors, dotenv, express-validator       |
+| T-105 | Dev script with nodemon                      | [x]    | `npm run dev`                                            |
 
 
 **Exit criteria:** `GET /api/health` returns 200; DB connects with valid `MONGODB_URI`.
@@ -57,14 +57,14 @@
 
 | ID    | Task                                  | Status | Notes                             |
 | ----- | ------------------------------------- | ------ | --------------------------------- |
-| T-201 | Create `User` Mongoose model          | [ ]    | name, email, role enum            |
-| T-202 | Create `Ticket` Mongoose model        | [ ]    | All fields per spec §3.2          |
-| T-203 | Create `Comment` Mongoose model       | [ ]    | ticketId ref, message, createdBy  |
-| T-204 | Add indexes on Ticket                 | [ ]    | status, assignedTo, text index    |
-| T-205 | Add index on Comment                  | [ ]    | ticketId + createdAt              |
-| T-206 | Write seed script (`scripts/seed.js`) | [ ]    | 3 users, 5 tickets, 3 comments    |
-| T-207 | Add `npm run seed` script             | [ ]    | Clear + insert or upsert strategy |
-| T-208 | Verify seed data in MongoDB           | [ ]    | Manual or script check            |
+| T-201 | Create `User` Mongoose model          | [x]    | name, email, role enum            |
+| T-202 | Create `Ticket` Mongoose model        | [x]    | All fields per spec §3.2          |
+| T-203 | Create `Comment` Mongoose model       | [x]    | ticketId ref, message, createdBy  |
+| T-204 | Add indexes on Ticket                 | [x]    | status, assignedTo, text index    |
+| T-205 | Add index on Comment                  | [x]    | ticketId + createdAt              |
+| T-206 | Write seed script (`scripts/seed.js`) | [x]    | 3 users, 5 tickets, 3 comments    |
+| T-207 | Add `npm run seed` script             | [x]    | Clear + insert or upsert strategy |
+| T-208 | Verify seed data in MongoDB           | [x]    | Manual or script check            |
 
 
 **Exit criteria:** `npm run seed` populates database; data visible in MongoDB.
@@ -78,11 +78,11 @@
 
 | ID    | Task                                        | Status | Notes                                |
 | ----- | ------------------------------------------- | ------ | ------------------------------------ |
-| T-301 | Create `statusTransition.js` service        | [ ]    | `ALLOWED_TRANSITIONS` map            |
-| T-302 | Implement `getAllowedTransitions(status)`   | [ ]    | Returns array of valid next statuses |
-| T-303 | Implement `canTransition(from, to)`         | [ ]    | Boolean check                        |
-| T-304 | Implement `assertValidTransition(from, to)` | [ ]    | Throws `TransitionError` with code   |
-| T-305 | Export terminal state constants             | [ ]    | `closed`, `cancelled`                |
+| T-301 | Create `statusTransition.js` service        | [x]    | `ALLOWED_TRANSITIONS` map            |
+| T-302 | Implement `getAllowedTransitions(status)`   | [x]    | Returns array of valid next statuses |
+| T-303 | Implement `canTransition(from, to)`         | [x]    | Boolean check                        |
+| T-304 | Implement `assertValidTransition(from, to)` | [x]    | Throws `TransitionError` with code   |
+| T-305 | Export terminal state constants             | [x]    | `closed`, `cancelled`                |
 
 
 **Exit criteria:** Service is pure logic — no HTTP dependencies; ready for unit/integration tests.
@@ -96,26 +96,26 @@
 
 | ID    | Task                                        | Status | Notes                                 |
 | ----- | ------------------------------------------- | ------ | ------------------------------------- |
-| T-401 | `GET /api/users` route                      | [ ]    | Return id, name, email, role          |
-| T-402 | Request validators for ticket create/update | [ ]    | express-validator or Joi              |
-| T-403 | `ticketService.js` — create ticket          | [ ]    | Default status `open`                 |
-| T-404 | `POST /api/tickets`                         | [ ]    | Validate + return 201                 |
-| T-405 | `ticketService.js` — list tickets           | [ ]    | Support `q` and `status` query params |
-| T-406 | `GET /api/tickets`                          | [ ]    | Populate assignee and creator names   |
-| T-407 | `ticketService.js` — get by id              | [ ]    | Include comments, populated users     |
-| T-408 | `GET /api/tickets/:id`                      | [ ]    | 404 if not found                      |
-| T-409 | `ticketService.js` — update fields          | [ ]    | Must NOT update status                |
-| T-410 | `PATCH /api/tickets/:id`                    | [ ]    | Reject `status` in body               |
-| T-411 | `ticketService.js` — transition status      | [ ]    | Uses `assertValidTransition`          |
-| T-412 | `PATCH /api/tickets/:id/status`             | [ ]    | 400 on invalid transition             |
-| T-413 | `commentService.js` — add comment           | [ ]    | Verify ticket exists                  |
-| T-414 | `POST /api/tickets/:id/comments`            | [ ]    | Return 201                            |
+| T-401 | `GET /api/users` route                      | [x]    | Return id, name, email, role          |
+| T-402 | Request validators for ticket create/update | [x]    | express-validator or Joi              |
+| T-403 | `ticketService.js` — create ticket          | [x]    | Default status `open`                 |
+| T-404 | `POST /api/tickets`                         | [x]    | Validate + return 201                 |
+| T-405 | `ticketService.js` — list tickets           | [x]    | Support `q` and `status` query params |
+| T-406 | `GET /api/tickets`                          | [x]    | Populate assignee and creator names   |
+| T-407 | `ticketService.js` — get by id              | [x]    | Include comments, populated users     |
+| T-408 | `GET /api/tickets/:id`                      | [x]    | 404 if not found                      |
+| T-409 | `ticketService.js` — update fields          | [x]    | Must NOT update status                |
+| T-410 | `PATCH /api/tickets/:id`                    | [x]    | Reject `status` in body               |
+| T-411 | `ticketService.js` — transition status      | [x]    | Uses `assertValidTransition`          |
+| T-412 | `PATCH /api/tickets/:id/status`             | [x]    | 400 on invalid transition             |
+| T-413 | `commentService.js` — add comment           | [x]    | Verify ticket exists                  |
+| T-414 | `POST /api/tickets/:id/comments`            | [x]    | Return 201                            |
 | T-415 | Manual API smoke test                       | [ ]    | Postman, curl, or REST client         |
 
 
 **Exit criteria:** All endpoints from spec §5.2 work against seeded data.
 
-**Prompt to log (PH-005):** Ticket routes — ensure status isolated from generic PATCH.
+**Prompt to log (PH-009):** Ticket routes — ensure status isolated from generic PATCH.
 
 ---
 
@@ -325,16 +325,16 @@ flowchart TD
 | Phase                   | Total tasks | Done  | %      |
 | ----------------------- | ----------- | ----- | ------ |
 | 0 — Setup               | 6           | 6     | 100%   |
-| 1 — Backend foundation  | 5           | 0     | 0%     |
-| 2 — Models & seed       | 8           | 0     | 0%     |
-| 3 — State machine       | 5           | 0     | 0%     |
-| 4 — API routes          | 15          | 0     | 0%     |
+| 1 — Backend foundation  | 5           | 5     | 100%   |
+| 2 — Models & seed       | 8           | 8     | 100%   |
+| 3 — State machine       | 5           | 5     | 100%   |
+| 4 — API routes          | 15          | 14    | 93%    |
 | 5 — Integration tests   | 16          | 0     | 0%     |
 | 6 — Frontend foundation | 7           | 0     | 0%     |
 | 7 — List & create       | 10          | 0     | 0%     |
 | 8 — Detail & status     | 10          | 0     | 0%     |
 | 9 — E2E verification    | 7           | 0     | 0%     |
 | 10 — Docs & artifacts   | 13          | 0     | 0%     |
-| **Core total**          | **102**     | **0** | **0%** |
+| **Core total**          | **102**     | **38** | **37%** |
 
 

@@ -1,4 +1,5 @@
 import { AppError } from '../errors/AppError.js';
+import { TransitionError } from '../errors/TransitionError.js';
 
 export function notFoundHandler(req, res, next) {
   next(
@@ -20,11 +21,21 @@ export function errorHandler(err, req, res, next) {
   let message = 'An unexpected error occurred';
   let details = {};
 
-  if (err instanceof AppError) {
+  if (err instanceof AppError || err instanceof TransitionError) {
     statusCode = err.statusCode;
     code = err.code;
     message = err.message;
     details = err.details ?? {};
+  } else if (err.name === 'ValidationError') {
+    statusCode = 400;
+    code = 'VALIDATION_ERROR';
+    message = 'Validation failed';
+    details = Object.fromEntries(
+      Object.entries(err.errors ?? {}).map(([field, fieldError]) => [
+        field,
+        fieldError.message,
+      ])
+    );
   } else if (process.env.NODE_ENV === 'development') {
     message = err.message || message;
     if (err.stack) {

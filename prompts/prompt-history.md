@@ -14,7 +14,7 @@ Each entry (`PH-XXX`) records a meaningful AI interaction: context given, prompt
 
 | Metric                | Value                                                                                         |
 | --------------------- | --------------------------------------------------------------------------------------------- |
-| Entries               | 8                                                                                             |
+| Entries               | 9                                                                                             |
 | Phases covered        | Requirement analysis, Planning, Implementation, Debugging                                     |
 | AI mistakes corrected | Hardcoded Atlas URI in `server.js` (PH-005); invalid `mongodb://@cluster0` in `.env` (PH-008) |
 
@@ -32,6 +32,7 @@ Each entry (`PH-XXX`) records a meaningful AI interaction: context given, prompt
 | PH-006 | Implementation       | Mongoose models and seed data (Phase 2)         | `backend/src/models/`*, `backend/src/constants/enums.js`, `backend/src/scripts/seed.js` |
 | PH-007 | Implementation       | State machine service (Phase 3)                 | `backend/src/services/statusTransition.js`, `backend/src/errors/TransitionError.js`     |
 | PH-008 | Debugging            | Atlas connection fix — iteration 2 (Debug mode) | `backend/src/config/db.js`, `backend/.env`, `backend/.env.example`                      |
+| PH-009 | Implementation       | Ticket & user API routes (Phase 4)            | `backend/src/routes/`*, `backend/src/services/`*, `backend/src/validators/`*, `backend/src/utils/*` |
 
 
 ---
@@ -662,5 +663,66 @@ cancelled    → (terminal)
 
 - PH-005 fix was directionally correct but incomplete until bad `mongodb://` URIs and Mongoose error wrapping were handled.
 - Connection now works with automatic upgrade path even if `.env` uses wrong scheme.
-- Next: Phase 4 (T-401–T-415) — ticket API routes.
+- Next: Phase 5 (T-501–T-516) — integration tests for state machine.
+
+---
+
+### PH-009 | Implementation — Ticket & user API routes (Phase 4)
+
+**Date:** 2026-07-10  
+**Phase:** Implementation  
+**Cursor mode:** Agent  
+**Goal:** Implement Phase 4 (T-401–T-415): REST API for users and tickets with status changes isolated to `PATCH /:id/status`.
+
+**Context provided:**
+
+- `tool-specific/cursor-workflow/project-context.md`, `spec.md`, `tasks.md`
+- Existing models, seed data, and `statusTransition.js` from Phases 2–3
+- Requirement: use `ticketService` / `commentService`; reject `status` on generic PATCH
+
+**Prompt:**
+
+> Implement Phase 4 (T-401–T-415): ticket and user API routes. Use ticketService/commentService. Status only via PATCH /:id/status. Reject status on generic PATCH.
+
+**AI response (summary):**
+
+- Added formatters, validators, async/validate middleware, and services layer
+- Implemented `GET /api/users`, full ticket CRUD, `PATCH /:id/status`, and `POST /:id/comments`
+- Mounted routes in `app.js`; error handler covers `TransitionError` and Mongoose validation
+- `express-validator` rejects `status` on create and generic PATCH
+- `transitionTicketStatus` uses `assertValidTransition` from Phase 3
+
+**Files created/modified:**
+
+| File | Purpose |
+| ---- | ------- |
+| `backend/src/utils/formatters.js` | API response shaping (`id`, ISO dates, user refs) |
+| `backend/src/utils/objectId.js` | ObjectId validation helper |
+| `backend/src/utils/validateUser.js` | Shared `findUserOrThrow` |
+| `backend/src/middleware/asyncHandler.js` | Async route wrapper |
+| `backend/src/middleware/validate.js` | express-validator → `VALIDATION_ERROR` |
+| `backend/src/validators/ticketValidators.js` | Create/update/list/status/comment chains |
+| `backend/src/services/userService.js` | `listUsers()` |
+| `backend/src/services/ticketService.js` | CRUD + status transition (no status on update) |
+| `backend/src/services/commentService.js` | `addComment()` with ticket existence check |
+| `backend/src/routes/users.js` | `GET /api/users` |
+| `backend/src/routes/tickets.js` | Ticket routes per spec §5.2 |
+| `backend/src/app.js` | Mount `/api/users`, `/api/tickets` |
+| `backend/src/middleware/errorHandler.js` | `TransitionError`, Mongoose `ValidationError` |
+
+**Verification:**
+
+| Check | Result |
+| ----- | ------ |
+| Module import / syntax (`node --check`, import `app`) | Pass |
+| Linter on `backend/src` | No issues |
+| Live Atlas smoke test (T-415) | Blocked — Atlas IP whitelist / connectivity from agent environment |
+
+**My decision:** [x] Accepted
+
+**Outcome / artifact:**
+
+- Phase 4 API layer complete; manual smoke test with seeded data recommended locally (`npm run dev` + curl/Postman)
+
+**Next:** Phase 5 — Jest + Supertest integration tests (TC-SM-01–11).
 
