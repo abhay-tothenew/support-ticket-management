@@ -124,22 +124,22 @@
 
 | ID    | Task                              | Status | Notes                                  |
 | ----- | --------------------------------- | ------ | -------------------------------------- |
-| T-501 | Install test deps                 | [ ]    | jest, supertest, mongodb-memory-server |
-| T-502 | Test app factory (no listen)      | [ ]    | Export `app` for supertest             |
-| T-503 | Test setup/teardown               | [ ]    | In-memory DB per suite                 |
-| T-504 | TC-SM-01: open → in_progress      | [ ]    | Expect 200                             |
-| T-505 | TC-SM-02: in_progress → resolved  | [ ]    | Expect 200                             |
-| T-506 | TC-SM-03: resolved → closed       | [ ]    | Expect 200                             |
-| T-507 | TC-SM-04: open → cancelled        | [ ]    | Expect 200                             |
-| T-508 | TC-SM-05: in_progress → cancelled | [ ]    | Expect 200                             |
-| T-509 | TC-SM-06: open → resolved         | [ ]    | Expect 400                             |
-| T-510 | TC-SM-07: open → closed           | [ ]    | Expect 400                             |
-| T-511 | TC-SM-08: in_progress → open      | [ ]    | Expect 400                             |
-| T-512 | TC-SM-09: resolved → in_progress  | [ ]    | Expect 400                             |
-| T-513 | TC-SM-10: closed → open           | [ ]    | Expect 400                             |
-| T-514 | TC-SM-11: cancelled → open        | [ ]    | Expect 400                             |
-| T-515 | Assert `error.code` on failures   | [ ]    | `INVALID_STATUS_TRANSITION`            |
-| T-516 | `npm test` passes in CI/local     | [ ]    | Document in README                     |
+| T-501 | Install test deps                 | [x]    | jest, supertest, mongodb-memory-server |
+| T-502 | Test app factory (no listen)      | [x]    | Export `app` for supertest             |
+| T-503 | Test setup/teardown               | [x]    | In-memory DB per suite                 |
+| T-504 | TC-SM-01: open → in_progress      | [x]    | Expect 200                             |
+| T-505 | TC-SM-02: in_progress → resolved  | [x]    | Expect 200                             |
+| T-506 | TC-SM-03: resolved → closed       | [x]    | Expect 200                             |
+| T-507 | TC-SM-04: open → cancelled        | [x]    | Expect 200                             |
+| T-508 | TC-SM-05: in_progress → cancelled | [x]    | Expect 200                             |
+| T-509 | TC-SM-06: open → resolved         | [x]    | Expect 400                             |
+| T-510 | TC-SM-07: open → closed           | [x]    | Expect 400                             |
+| T-511 | TC-SM-08: in_progress → open      | [x]    | Expect 400                             |
+| T-512 | TC-SM-09: resolved → in_progress  | [x]    | Expect 400                             |
+| T-513 | TC-SM-10: closed → open           | [x]    | Expect 400                             |
+| T-514 | TC-SM-11: cancelled → open        | [x]    | Expect 400                             |
+| T-515 | Assert `error.code` on failures   | [x]    | `INVALID_STATUS_TRANSITION`            |
+| T-516 | `npm test` passes in CI/local     | [x]    | Document in README                     |
 
 
 **Exit criteria:** All 11 state machine tests pass.
@@ -153,13 +153,13 @@
 
 | ID    | Task                                    | Status | Notes                                          |
 | ----- | --------------------------------------- | ------ | ---------------------------------------------- |
-| T-601 | Scaffold React app (Vite)               | [ ]    | `frontend/`                                    |
-| T-602 | Install react-router-dom                | [ ]    |                                                |
-| T-603 | API client module (`api/client.js`)     | [ ]    | Base URL from env                              |
-| T-604 | `useActingUser` hook                    | [ ]    | Fetch users; persist selection in localStorage |
-| T-605 | Layout with header + ActingUserSelect   | [ ]    |                                                |
-| T-606 | Configure routes                        | [ ]    | `/`, `/tickets/new`, `/tickets/:id`            |
-| T-607 | Shared Loading, ErrorMessage components | [ ]    | Reuse across pages                             |
+| T-601 | Scaffold React app (Vite)               | [x]    | `frontend/`                                    |
+| T-602 | Install react-router-dom                | [x]    |                                                |
+| T-603 | API client module (`api/client.js`)     | [x]    | Base URL from env                              |
+| T-604 | `useActingUser` hook                    | [x]    | Fetch users; persist selection in localStorage |
+| T-605 | Layout with header + ActingUserSelect   | [x]    |                                                |
+| T-606 | Configure routes                        | [x]    | `/`, `/tickets/new`, `/tickets/:id`            |
+| T-607 | Shared Loading, ErrorMessage components | [x]    | Reuse across pages                             |
 
 
 **Exit criteria:** App runs; acting user selectable; routes navigate.
@@ -329,12 +329,12 @@ flowchart TD
 | 2 — Models & seed       | 8           | 8     | 100%   |
 | 3 — State machine       | 5           | 5     | 100%   |
 | 4 — API routes          | 15          | 14    | 93%    |
-| 5 — Integration tests   | 16          | 0     | 0%     |
-| 6 — Frontend foundation | 7           | 0     | 0%     |
+| 5 — Integration tests   | 16          | 16    | 100%   |
+| 6 — Frontend foundation | 7           | 7     | 100%   |
 | 7 — List & create       | 10          | 0     | 0%     |
 | 8 — Detail & status     | 10          | 0     | 0%     |
 | 9 — E2E verification    | 7           | 0     | 0%     |
 | 10 — Docs & artifacts   | 13          | 0     | 0%     |
-| **Core total**          | **102**     | **38** | **37%** |
+| **Core total**          | **102**     | **61** | **60%** |
 
 

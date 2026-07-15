@@ -14,7 +14,7 @@ Each entry (`PH-XXX`) records a meaningful AI interaction: context given, prompt
 
 | Metric                | Value                                                                                         |
 | --------------------- | --------------------------------------------------------------------------------------------- |
-| Entries               | 9                                                                                             |
+| Entries               | 11                                                                                            |
 | Phases covered        | Requirement analysis, Planning, Implementation, Debugging                                     |
 | AI mistakes corrected | Hardcoded Atlas URI in `server.js` (PH-005); invalid `mongodb://@cluster0` in `.env` (PH-008) |
 
@@ -33,6 +33,8 @@ Each entry (`PH-XXX`) records a meaningful AI interaction: context given, prompt
 | PH-007 | Implementation       | State machine service (Phase 3)                 | `backend/src/services/statusTransition.js`, `backend/src/errors/TransitionError.js`     |
 | PH-008 | Debugging            | Atlas connection fix — iteration 2 (Debug mode) | `backend/src/config/db.js`, `backend/.env`, `backend/.env.example`                      |
 | PH-009 | Implementation       | Ticket & user API routes (Phase 4)            | `backend/src/routes/`*, `backend/src/services/`*, `backend/src/validators/`*, `backend/src/utils/*` |
+| PH-010 | Implementation       | State machine integration tests (Phase 5)     | `backend/tests/statusTransition.integration.test.js`, `backend/jest.config.js`                        |
+| PH-011 | Implementation       | React frontend foundation (Phase 6)           | `frontend/src/`*, `frontend/.env.example`                                                             |
 
 
 ---
@@ -725,4 +727,111 @@ cancelled    → (terminal)
 - Phase 4 API layer complete; manual smoke test with seeded data recommended locally (`npm run dev` + curl/Postman)
 
 **Next:** Phase 5 — Jest + Supertest integration tests (TC-SM-01–11).
+
+---
+
+### PH-010 | Implementation — State machine integration tests (Phase 5)
+
+**Date:** 2026-07-13  
+**Phase:** Implementation  
+**Cursor mode:** Agent  
+**Goal:** Implement Phase 5 (T-501–T-516): mandatory state machine integration tests with Jest, Supertest, and mongodb-memory-server.
+
+**Context provided:**
+
+- `tool-specific/cursor-workflow/spec.md` §9.1–9.2 (TC-SM-01–11)
+- `backend/src/services/statusTransition.js`
+- `tool-specific/cursor-workflow/tasks.md`
+- Existing `app.js` export (no listen) from Phase 4
+
+**Prompt:**
+
+> Implement Phase 5 (T-501–T-516): mandatory state machine integration tests. Use Jest, Supertest, and mongodb-memory-server. Cover TC-SM-01 through TC-SM-11 from the spec. Assert error.code === 'INVALID_STATUS_TRANSITION' on invalid transitions. Export app for Supertest without listening. Add npm test script.
+
+**AI response (summary):**
+
+- Installed Jest, Supertest, mongodb-memory-server as dev dependencies
+- Added `npm test` with ESM (`--experimental-vm-modules`)
+- Created `tests/statusTransition.integration.test.js` with in-memory MongoDB setup
+- Parameterized all 11 transition cases; asserts HTTP status, `error.code` on 400, and DB state
+
+**Files created/modified:**
+
+| File | Purpose |
+| ---- | ------- |
+| `backend/jest.config.js` | Jest ESM config, 30s test timeout |
+| `backend/tests/helpers.js` | `seedUserAndTicket(status)` helper |
+| `backend/tests/statusTransition.integration.test.js` | TC-SM-01–11 via Supertest |
+| `backend/package.json` | `test` script + devDependencies |
+
+**Verification:**
+
+| Check | Result |
+| ----- | ------ |
+| `npm test` — all 11 cases | Pass (2.6s after binary cached) |
+| Valid transitions (TC-SM-01–05) | 200 + `data.status` + DB updated |
+| Invalid transitions (TC-SM-06–11) | 400 + `INVALID_STATUS_TRANSITION` + DB unchanged |
+
+**My decision:** [x] Accepted
+
+**Outcome / artifact:**
+
+- Phase 5 complete; `npm test` runs without Atlas or live server
+
+**Next:** Phase 6 — React frontend foundation (T-601–T-607).
+
+---
+
+### PH-011 | Implementation — React frontend foundation (Phase 6)
+
+**Date:** 2026-07-15  
+**Phase:** Implementation  
+**Cursor mode:** Agent  
+**Goal:** Implement Phase 6 (T-601–T-607): React app shell with routing, API client, and acting-user context.
+
+**Context provided:**
+
+- `tool-specific/cursor-workflow/spec.md` §7
+- `tool-specific/cursor-workflow/tasks.md`, `project-context.md`
+- Backend API on port **5001**
+
+**Prompt:**
+
+> Implement Phase 6 (T-601–T-607): React frontend foundation. Add react-router-dom, API client, useActingUser (localStorage), layout with ActingUserSelect, routes for list/create/detail, shared Loading and ErrorMessage. Replace the default Vite template. Backend runs on port 5001.
+
+**AI response (summary):**
+
+- Installed `react-router-dom`
+- Added `api/client.js` with fetch wrapper and `ApiError` (all ticket endpoints stubbed for Phase 7–8)
+- Added `useActingUser.jsx` provider — loads users, persists `actingUserId` in `localStorage`
+- Built `Layout`, `ActingUserSelect`, `Loading`, `ErrorMessage`
+- Stub pages for list, create, detail with working navigation
+- Replaced Vite default template and styles
+
+**Files created/modified:**
+
+| File | Purpose |
+| ---- | ------- |
+| `frontend/.env.example` | `VITE_API_URL=http://localhost:5001` |
+| `frontend/src/api/client.js` | API client |
+| `frontend/src/hooks/useActingUser.jsx` | Acting user context + hook |
+| `frontend/src/components/{Layout,ActingUserSelect,Loading,ErrorMessage}.jsx` | Shell UI |
+| `frontend/src/pages/{TicketList,CreateTicket,TicketDetail}Page.jsx` | Route placeholders |
+| `frontend/src/App.jsx` | React Router setup |
+| `frontend/src/index.css` | App styles |
+| `frontend/package.json` | `react-router-dom` dependency |
+
+**Verification:**
+
+| Check | Result |
+| ----- | ------ |
+| `npm run build` | Pass |
+
+**My decision:** [x] Accepted
+
+**Outcome / artifact:**
+
+- Phase 6 complete; run `npm run dev` in `frontend/` with backend on port 5001
+
+**Next:** Phase 7 — ticket list and create form (T-701–T-710).
 
