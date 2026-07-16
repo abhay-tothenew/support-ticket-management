@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 
+import TicketForm from '../components/TicketForm.jsx';
 import { useActingUser } from '../hooks/useActingUser.jsx';
 import ErrorMessage from '../components/ErrorMessage.jsx';
 import Loading from '../components/Loading.jsx';
@@ -24,12 +25,14 @@ export default function CreateTicketPage() {
         </Link>
       </div>
 
-      <p className="page-placeholder">
-        Create ticket form will be implemented in Phase 7.
-        {actingUser
-          ? ` New tickets will be created by ${actingUser.name}.`
-          : ' Select an acting user in the header.'}
-      </p>
+      {!actingUser ? (
+        <ErrorMessage
+          title="Acting user required"
+          message="Select an acting user in the header before creating a ticket."
+        />
+      ) : (
+        <TicketForm />
+      )}
     </section>
   );
 }

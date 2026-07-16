@@ -14,7 +14,7 @@ Each entry (`PH-XXX`) records a meaningful AI interaction: context given, prompt
 
 | Metric                | Value                                                                                         |
 | --------------------- | --------------------------------------------------------------------------------------------- |
-| Entries               | 11                                                                                            |
+| Entries               | 13                                                                                            |
 | Phases covered        | Requirement analysis, Planning, Implementation, Debugging                                     |
 | AI mistakes corrected | Hardcoded Atlas URI in `server.js` (PH-005); invalid `mongodb://@cluster0` in `.env` (PH-008) |
 
@@ -35,6 +35,8 @@ Each entry (`PH-XXX`) records a meaningful AI interaction: context given, prompt
 | PH-009 | Implementation       | Ticket & user API routes (Phase 4)            | `backend/src/routes/`*, `backend/src/services/`*, `backend/src/validators/`*, `backend/src/utils/*` |
 | PH-010 | Implementation       | State machine integration tests (Phase 5)     | `backend/tests/statusTransition.integration.test.js`, `backend/jest.config.js`                        |
 | PH-011 | Implementation       | React frontend foundation (Phase 6)           | `frontend/src/`*, `frontend/.env.example`                                                             |
+| PH-012 | Implementation       | Ticket list and create UI (Phase 7)           | `frontend/src/pages/TicketListPage.jsx`, `frontend/src/components/{SearchBar,StatusFilter,TicketList,TicketRow,TicketForm}.jsx` |
+| PH-013 | Implementation       | Ticket detail, status, comments (Phase 8)     | `frontend/src/pages/TicketDetailPage.jsx`, `frontend/src/components/{TicketInfo,TicketEditForm,StatusActions,CommentList,CommentForm}.jsx` |
 
 
 ---
@@ -834,4 +836,118 @@ cancelled    → (terminal)
 - Phase 6 complete; run `npm run dev` in `frontend/` with backend on port 5001
 
 **Next:** Phase 7 — ticket list and create form (T-701–T-710).
+
+---
+
+### PH-012 | Implementation — Ticket list and create UI (Phase 7)
+
+**Date:** 2026-07-16  
+**Phase:** Implementation  
+**Cursor mode:** Agent  
+**Goal:** Implement Phase 7 (T-701–T-710): ticket list with search/filter and create ticket form.
+
+**Context provided:**
+
+- `tool-specific/cursor-workflow/spec.md` §7.4–7.5
+- `tool-specific/cursor-workflow/tasks.md`, `project-context.md`, `docs/requirement-analysis.md`
+- Existing Phase 6 frontend foundation (`api/client.js`, `useActingUser`, shared components)
+- Backend on port **5001**
+
+**Prompt:**
+
+> Implement Phase 7 (T-701–T-710): ticket list and create UI. TicketListPage with debounced search, status filter, table with links. CreateTicketPage with TicketForm, client validation, createdBy from acting user, API error handling, redirect to detail on success.
+
+**AI response (summary):**
+
+- `TicketListPage` fetches via `api.getTickets` when debounced `q` or status filter changes
+- `SearchBar`, `StatusFilter` (multi-checkbox → comma-separated status), `TicketList`, `TicketRow`
+- `TicketForm` with client + API validation; redirects to `/tickets/:id` on success
+- Shared enums, `useDebouncedValue`, date formatting utilities
+
+**Files created/modified:**
+
+| File | Purpose |
+| ---- | ------- |
+| `frontend/src/constants/enums.js` | Status/priority labels |
+| `frontend/src/utils/formatDate.js` | Display dates |
+| `frontend/src/hooks/useDebouncedValue.js` | 300ms search debounce |
+| `frontend/src/components/SearchBar.jsx` | Keyword search input |
+| `frontend/src/components/StatusFilter.jsx` | Multi-select status filter |
+| `frontend/src/components/TicketList.jsx` | Table wrapper + empty state |
+| `frontend/src/components/TicketRow.jsx` | Row with link to detail |
+| `frontend/src/components/TicketForm.jsx` | Create form + validation |
+| `frontend/src/pages/TicketListPage.jsx` | List page with fetch states |
+| `frontend/src/pages/CreateTicketPage.jsx` | Create page with form |
+| `frontend/src/index.css` | Table, form, badge styles |
+
+**Verification:**
+
+| Check | Result |
+| ----- | ------ |
+| `npm run build` | Pass |
+
+**My decision:** [x] Accepted
+
+**Outcome / artifact:**
+
+- Phase 7 complete; list/create operable from UI when backend is running
+
+**Next:** Phase 8 — ticket detail, status actions, comments (T-801–T-810).
+
+---
+
+### PH-013 | Implementation — Ticket detail, status actions, comments (Phase 8)
+
+**Date:** 2026-07-16  
+**Phase:** Implementation  
+**Cursor mode:** Agent  
+**Goal:** Implement Phase 8 (T-801–T-810): full ticket detail lifecycle in the UI.
+
+**Context provided:**
+
+- `tool-specific/cursor-workflow/spec.md` §7.4–7.5
+- Existing API client, acting user hook, Phase 7 components
+- Backend `statusTransition.js` rules mirrored on frontend (no backend import)
+
+**Prompt:**
+
+> Implement Phase 8 (T-801–T-810): ticket detail, edit, status actions, and comments. Fetch by id with 404 handling; TicketInfo, TicketEditForm (PATCH without status); StatusActions with mirrored state machine; CommentList/CommentForm with refresh after add.
+
+**AI response (summary):**
+
+- `TicketDetailPage` orchestrates fetch, 404, error, and child components
+- Mirrored `ALLOWED_TRANSITIONS` / `getAllowedTransitions` in `frontend/src/utils/statusTransition.js`
+- `StatusActions` disables buttons during transition; shows `INVALID_STATUS_TRANSITION` without updating displayed status
+- Shared `validateTicketFields` extracted for create and edit forms
+- Comments refetched after add via `loadTicket()`
+
+**Files created/modified:**
+
+| File | Purpose |
+| ---- | ------- |
+| `frontend/src/utils/statusTransition.js` | Client-side transition rules |
+| `frontend/src/utils/validateTicketFields.js` | Shared field validation |
+| `frontend/src/components/TicketInfo.jsx` | Read-only ticket display |
+| `frontend/src/components/TicketEditForm.jsx` | PATCH ticket fields |
+| `frontend/src/components/StatusActions.jsx` | Valid transition buttons |
+| `frontend/src/components/CommentItem.jsx` | Single comment |
+| `frontend/src/components/CommentList.jsx` | Comments oldest first |
+| `frontend/src/components/CommentForm.jsx` | Add comment |
+| `frontend/src/pages/TicketDetailPage.jsx` | Detail page container |
+| `frontend/src/components/TicketForm.jsx` | Uses shared validation util |
+| `frontend/src/index.css` | Detail/comment styles |
+
+**Verification:**
+
+| Check | Result |
+| ----- | ------ |
+| `npm run build` | Pass |
+
+**My decision:** [x] Accepted
+
+**Outcome / artifact:**
+
+- Phase 8 complete; full ticket lifecycle operable from UI
+
+**Next:** Phase 9 — E2E verification (T-901–T-907).
 

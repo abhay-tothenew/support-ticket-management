@@ -173,16 +173,16 @@
 
 | ID    | Task                                       | Status | Notes                                   |
 | ----- | ------------------------------------------ | ------ | --------------------------------------- |
-| T-701 | TicketListPage — fetch and display tickets | [ ]    | Title, status, priority, assignee, date |
-| T-702 | SearchBar with debounced `q` param         | [ ]    |                                         |
-| T-703 | StatusFilter component                     | [ ]    | Comma-separated status to API           |
-| T-704 | Empty and loading states                   | [ ]    |                                         |
-| T-705 | Link each row to detail page               | [ ]    |                                         |
-| T-706 | CreateTicketPage + TicketForm              | [ ]    | title, description, priority, assignee  |
-| T-707 | Client-side validation                     | [ ]    | Required fields                         |
-| T-708 | Submit with `createdBy` from acting user   | [ ]    |                                         |
-| T-709 | Handle API validation errors               | [ ]    | Show field/summary errors               |
-| T-710 | Redirect on success                        | [ ]    | To detail or list                       |
+| T-701 | TicketListPage — fetch and display tickets | [x]    | Title, status, priority, assignee, date |
+| T-702 | SearchBar with debounced `q` param         | [x]    |                                         |
+| T-703 | StatusFilter component                     | [x]    | Comma-separated status to API           |
+| T-704 | Empty and loading states                   | [x]    |                                         |
+| T-705 | Link each row to detail page               | [x]    |                                         |
+| T-706 | CreateTicketPage + TicketForm              | [x]    | title, description, priority, assignee  |
+| T-707 | Client-side validation                     | [x]    | Required fields                         |
+| T-708 | Submit with `createdBy` from acting user   | [x]    |                                         |
+| T-709 | Handle API validation errors               | [x]    | Show field/summary errors               |
+| T-710 | Redirect on success                        | [x]    | To detail or list                       |
 
 
 **Exit criteria:** User can create and list tickets from UI.
@@ -196,16 +196,16 @@
 
 | ID    | Task                                        | Status | Notes                                                              |
 | ----- | ------------------------------------------- | ------ | ------------------------------------------------------------------ |
-| T-801 | TicketDetailPage — fetch ticket by id       | [ ]    |                                                                    |
-| T-802 | TicketInfo display                          | [ ]    | All fields + populated names                                       |
-| T-803 | TicketEditForm — update fields              | [ ]    | PATCH without status                                               |
-| T-804 | StatusActions — show valid transitions only | [ ]    | Use `getAllowedTransitions` logic mirrored client-side or from API |
-| T-805 | Handle transition API errors                | [ ]    | Show message on 400; don't update UI status                        |
-| T-806 | Disable buttons while request in flight     | [ ]    |                                                                    |
-| T-807 | CommentList — oldest first                  | [ ]    |                                                                    |
-| T-808 | CommentForm — submit comment                | [ ]    |                                                                    |
-| T-809 | Refresh comments after add                  | [ ]    |                                                                    |
-| T-810 | 404 handling for missing ticket             | [ ]    |                                                                    |
+| T-801 | TicketDetailPage — fetch ticket by id       | [x]    |                                                                    |
+| T-802 | TicketInfo display                          | [x]    | All fields + populated names                                       |
+| T-803 | TicketEditForm — update fields              | [x]    | PATCH without status                                               |
+| T-804 | StatusActions — show valid transitions only | [x]    | Use `getAllowedTransitions` logic mirrored client-side or from API |
+| T-805 | Handle transition API errors                | [x]    | Show message on 400; don't update UI status                        |
+| T-806 | Disable buttons while request in flight     | [x]    |                                                                    |
+| T-807 | CommentList — oldest first                  | [x]    |                                                                    |
+| T-808 | CommentForm — submit comment                | [x]    |                                                                    |
+| T-809 | Refresh comments after add                  | [x]    |                                                                    |
+| T-810 | 404 handling for missing ticket             | [x]    |                                                                    |
 
 
 **Exit criteria:** Full ticket lifecycle operable from UI; invalid transitions show clear errors.
@@ -331,10 +331,10 @@ flowchart TD
 | 4 — API routes          | 15          | 14    | 93%    |
 | 5 — Integration tests   | 16          | 16    | 100%   |
 | 6 — Frontend foundation | 7           | 7     | 100%   |
-| 7 — List & create       | 10          | 0     | 0%     |
-| 8 — Detail & status     | 10          | 0     | 0%     |
+| 7 — List & create       | 10          | 10    | 100%   |
+| 8 — Detail & status     | 10          | 10    | 100%   |
 | 9 — E2E verification    | 7           | 0     | 0%     |
 | 10 — Docs & artifacts   | 13          | 0     | 0%     |
-| **Core total**          | **102**     | **61** | **60%** |
+| **Core total**          | **102**     | **81** | **79%** |
 
 

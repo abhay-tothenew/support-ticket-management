@@ -1,19 +1,59 @@
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 
-import { useActingUser } from '../hooks/useActingUser.jsx';
+import { api } from '../api/client.js';
 import ErrorMessage from '../components/ErrorMessage.jsx';
 import Loading from '../components/Loading.jsx';
+import SearchBar from '../components/SearchBar.jsx';
+import StatusFilter from '../components/StatusFilter.jsx';
+import TicketList from '../components/TicketList.jsx';
+import { useDebouncedValue } from '../hooks/useDebouncedValue.js';
 
 export default function TicketListPage() {
-  const { actingUser, loading, error } = useActingUser();
+  const [searchQuery, setSearchQuery] = useState('');
+  const [selectedStatuses, setSelectedStatuses] = useState([]);
+  const [tickets, setTickets] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
-  if (loading) {
-    return <Loading message="Loading..." />;
-  }
+  const debouncedQuery = useDebouncedValue(searchQuery, 300);
+  const statusParam =
+    selectedStatuses.length > 0 ? selectedStatuses.join(',') : undefined;
 
-  if (error) {
-    return <ErrorMessage title="Unable to start" message={error} />;
-  }
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadTickets() {
+      setLoading(true);
+      setError('');
+
+      try {
+        const data = await api.getTickets({
+          q: debouncedQuery.trim() || undefined,
+          status: statusParam,
+        });
+
+        if (!cancelled) {
+          setTickets(data);
+        }
+      } catch (err) {
+        if (!cancelled) {
+          setError(err.message || 'Failed to load tickets');
+          setTickets([]);
+        }
+      } finally {
+        if (!cancelled) {
+          setLoading(false);
+        }
+      }
+    }
+
+    loadTickets();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [debouncedQuery, statusParam]);
 
   return (
     <section className="page">
@@ -24,10 +64,21 @@ export default function TicketListPage() {
         </Link>
       </div>
 
-      <p className="page-placeholder">
-        Ticket list, search, and filters will be implemented in Phase 7.
-        {actingUser ? ` Acting as ${actingUser.name}.` : ''}
-      </p>
+      <div className="list-toolbar">
+        <SearchBar value={searchQuery} onChange={setSearchQuery} />
+        <StatusFilter
+          selectedStatuses={selectedStatuses}
+          onChange={setSelectedStatuses}
+        />
+      </div>
+
+      {loading ? <Loading message="Loading tickets..." /> : null}
+
+      {!loading && error ? (
+        <ErrorMessage title="Unable to load tickets" message={error} />
+      ) : null}
+
+      {!loading && !error ? <TicketList tickets={tickets} /> : null}
     </section>
   );
 }
