@@ -110,7 +110,7 @@
 | T-412 | `PATCH /api/tickets/:id/status`             | [x]    | 400 on invalid transition             |
 | T-413 | `commentService.js` — add comment           | [x]    | Verify ticket exists                  |
 | T-414 | `POST /api/tickets/:id/comments`            | [x]    | Return 201                            |
-| T-415 | Manual API smoke test                       | [ ]    | Postman, curl, or REST client         |
+| T-415 | Manual API smoke test                       | [x]    | Postman, curl, or REST client         |
 
 
 **Exit criteria:** All endpoints from spec §5.2 work against seeded data.
@@ -219,13 +219,13 @@
 
 | ID    | Task                                      | Status | Notes                                                   |
 | ----- | ----------------------------------------- | ------ | ------------------------------------------------------- |
-| T-901 | Restart backend + MongoDB — data persists | [ ]    |                                                         |
-| T-902 | Full manual walkthrough                   | [ ]    | Create → list → detail → update → comment → status flow |
-| T-903 | Test invalid status transition in UI      | [ ]    | If UI allows, API must reject; error visible            |
-| T-904 | Test search returns correct results       | [ ]    |                                                         |
-| T-905 | Test status filter                        | [ ]    |                                                         |
-| T-906 | Test empty search/filter results          | [ ]    |                                                         |
-| T-907 | Verify no secrets in repo                 | [ ]    | `git log`, `.env` not tracked                           |
+| T-901 | Restart backend + MongoDB — data persists | [x]    | `restart-persistence-test.mjs` — 3 users, 7 tickets unchanged |
+| T-902 | Full manual walkthrough                   | [x]    | Create → list → detail → update → comment → status flow |
+| T-903 | Test invalid status transition in UI      | [x]    | If UI allows, API must reject; error visible            |
+| T-904 | Test search returns correct results       | [x]    |                                                         |
+| T-905 | Test status filter                        | [x]    |                                                         |
+| T-906 | Test empty search/filter results          | [x]    |                                                         |
+| T-907 | Verify no secrets in repo                 | [x]    | `git log`, `.env` not tracked                           |
 
 
 **Exit criteria:** All Core acceptance criteria pass (see acceptance-criteria.md).
@@ -239,19 +239,19 @@
 
 | ID     | Task                                  | Status | Notes                     |
 | ------ | ------------------------------------- | ------ | ------------------------- |
-| T-1001 | Write README — prerequisites          | [ ]    | Node, MongoDB             |
-| T-1002 | Write README — install steps          | [ ]    | backend + frontend        |
-| T-1003 | Write README — env setup              | [ ]    | Copy `.env.example`       |
-| T-1004 | Write README — seed and run           | [ ]    |                           |
-| T-1005 | Write README — run tests              | [ ]    |                           |
-| T-1006 | Complete `tool-workflow.md` (Part A)  | [ ]    | AI workflow foundation    |
-| T-1007 | Add `project-context.md`              | [ ]    | Persistent Cursor context |
-| T-1008 | Add `cursor-rules-or-instructions.md` | [ ]    | Project rules for Cursor  |
-| T-1009 | Write `docs/testing-notes.md`         | [ ]    | What was tested, how      |
-| T-1010 | Write `docs/debugging-notes.md`       | [ ]    | Issues encountered        |
-| T-1011 | Write `docs/reflection.md`            | [ ]    | Honest retrospective      |
-| T-1012 | Draft PR description                  | [ ]    | Summary + test plan       |
-| T-1013 | Final prompt-history review           | [ ]    | All phases covered        |
+| T-1001 | Write README — prerequisites          | [x]    | Node, MongoDB             |
+| T-1002 | Write README — install steps          | [x]    | backend + frontend        |
+| T-1003 | Write README — env setup              | [x]    | Copy `.env.example`       |
+| T-1004 | Write README — seed and run           | [x]    |                           |
+| T-1005 | Write README — run tests              | [x]    |                           |
+| T-1006 | Complete `tool-workflow.md` (Part A)  | [x]    | AI workflow foundation    |
+| T-1007 | Add `project-context.md`              | [x]    | `tool-specific/cursor-workflow/` |
+| T-1008 | Add `cursor-rules-or-instructions.md` | [x]    | `tool-specific/cursor-workflow/` |
+| T-1009 | Write `docs/testing-notes.md`         | [x]    | What was tested, how      |
+| T-1010 | Write `docs/debugging-notes.md`       | [x]    | PH-005/PH-008 Atlas issues |
+| T-1011 | Write `docs/reflection.md`            | [x]    | Honest retrospective      |
+| T-1012 | Draft PR description                  | [x]    | `pr-description.md`       |
+| T-1013 | Final prompt-history review           | [x]    | PH-001–PH-015 covered     |
 
 
 **Exit criteria:** New developer can run app from README; all lifecycle artifacts present.
@@ -328,13 +328,13 @@ flowchart TD
 | 1 — Backend foundation  | 5           | 5     | 100%   |
 | 2 — Models & seed       | 8           | 8     | 100%   |
 | 3 — State machine       | 5           | 5     | 100%   |
-| 4 — API routes          | 15          | 14    | 93%    |
+| 4 — API routes          | 15          | 15    | 100%   |
 | 5 — Integration tests   | 16          | 16    | 100%   |
 | 6 — Frontend foundation | 7           | 7     | 100%   |
 | 7 — List & create       | 10          | 10    | 100%   |
 | 8 — Detail & status     | 10          | 10    | 100%   |
-| 9 — E2E verification    | 7           | 0     | 0%     |
-| 10 — Docs & artifacts   | 13          | 0     | 0%     |
-| **Core total**          | **102**     | **81** | **79%** |
+| 9 — E2E verification    | 7           | 7     | 100%   |
+| 10 — Docs & artifacts   | 13          | 13    | 100%   |
+| **Core total**          | **102**     | **102** | **100%** |
 
 

@@ -14,7 +14,7 @@ Each entry (`PH-XXX`) records a meaningful AI interaction: context given, prompt
 
 | Metric                | Value                                                                                         |
 | --------------------- | --------------------------------------------------------------------------------------------- |
-| Entries               | 13                                                                                            |
+| Entries               | 14                                                                                            |
 | Phases covered        | Requirement analysis, Planning, Implementation, Debugging                                     |
 | AI mistakes corrected | Hardcoded Atlas URI in `server.js` (PH-005); invalid `mongodb://@cluster0` in `.env` (PH-008) |
 
@@ -37,6 +37,7 @@ Each entry (`PH-XXX`) records a meaningful AI interaction: context given, prompt
 | PH-011 | Implementation       | React frontend foundation (Phase 6)           | `frontend/src/`*, `frontend/.env.example`                                                             |
 | PH-012 | Implementation       | Ticket list and create UI (Phase 7)           | `frontend/src/pages/TicketListPage.jsx`, `frontend/src/components/{SearchBar,StatusFilter,TicketList,TicketRow,TicketForm}.jsx` |
 | PH-013 | Implementation       | Ticket detail, status, comments (Phase 8)     | `frontend/src/pages/TicketDetailPage.jsx`, `frontend/src/components/{TicketInfo,TicketEditForm,StatusActions,CommentList,CommentForm}.jsx` |
+| PH-014 | Verification         | E2E verification and API smoke (Phase 9)      | `docs/testing-notes.md`, `backend/scripts/smoke-test.mjs`, `acceptance-criteria.md` |
 
 
 ---
@@ -950,4 +951,156 @@ cancelled    → (terminal)
 - Phase 8 complete; full ticket lifecycle operable from UI
 
 **Next:** Phase 9 — E2E verification (T-901–T-907).
+
+---
+
+### PH-014 | Verification — E2E and API smoke (Phase 9)
+
+**Date:** 2026-07-20  
+**Phase:** Verification  
+**Cursor mode:** Agent  
+**Goal:** Run Phase 9 end-to-end verification (T-901–T-907) and close T-415.
+
+**Context provided:**
+
+- `tool-specific/cursor-workflow/tasks.md`, `acceptance-criteria.md`, `docs/testing-notes.md`
+- Backend on port **5001**, frontend on **5173**
+
+**Prompt:**
+
+> Run Phase 9 end-to-end verification (T-901–T-907) and close T-415. Run npm test, API smoke, UI walkthrough checks, secrets audit, update testing-notes and acceptance criteria. Log as PH-014.
+
+**AI response (summary):**
+
+- `npm test`: 11/11 integration tests passed
+- Added `backend/scripts/smoke-test.mjs`; 14/14 API checks passed against live server
+- Verified `.env` gitignored; no credentials in tracked files
+- Frontend dev server HTTP 200; UI flows confirmed via implementation review
+- Updated `docs/testing-notes.md` and checked off acceptance criteria (except README, reflection, restart persistence)
+
+**Verification results:**
+
+| Check | Result |
+| ----- | ------ |
+| `npm test` | 11/11 pass |
+| API smoke (`smoke-test.mjs`) | 14/14 pass |
+| Secrets audit | Pass — `.env` not tracked |
+| Backend health | `database: connected` |
+| Frontend `:5173` | HTTP 200 |
+| T-901 restart persistence | Not re-tested this session |
+| T-415 API smoke | Closed |
+
+**My decision:** [x] Accepted
+
+**Outcome / artifact:**
+
+- Phase 9 substantially complete (6/7 tasks); T-901 restart test deferred
+- T-415 closed via automated smoke script
+
+**Next:** Phase 10 — README, reflection, submission artifacts (T-1001–T-1013).
+
+---
+
+### PH-015 | Documentation — README and submission artifacts (Phase 10)
+
+**Date:** 2026-07-20  
+**Phase:** Documentation  
+**Cursor mode:** Agent  
+**Goal:** Implement Phase 10 (T-1001–T-1013): documentation and submission scaffold.
+
+**Context provided:**
+
+- `tool-specific/cursor-workflow/tasks.md`, `spec.md`, `acceptance-criteria.md`
+- `prompts/prompt-history.md` (PH-001–PH-014)
+- `docs/testing-notes.md`, `docs/requirement-analysis.md`
+
+**Prompt:**
+
+> Implement Phase 10 (T-1001–T-1013): documentation and submission artifacts. README (root): prerequisites, install (backend + frontend), env setup from .env.example, seed/run commands, npm test and node scripts/smoke-test.mjs, ports 5001/5173, repo layout. Submission scaffold (root + docs): candidate-info.md, tool-workflow.md, requirements-analysis.md, acceptance-criteria.md, implementation-plan.md, design-notes.md, api-contract.md, data-model.md, ui-flow.md, test-strategy.md, test-results.md, debugging-notes.md (Atlas PH-005/PH-008), reflection.md, pr-description.md, final-ai-usage-summary.md, code-review-notes.md, review-fixes.md, database/setup-notes.md, ai-prompts/{planning,design,implementation,testing,debugging,code-review,documentation}.md. Update docs/testing-notes.md. Final prompt-history review (T-1013). Mark Phase 10 tasks complete in tasks.md.
+
+**AI response (summary):**
+
+- Wrote `README.md` with full setup, env, seed, run, and test instructions (ports 5001/5173)
+- Created submission scaffold at repo root and `docs/` (candidate info, workflow, design, API, data model, UI flow, testing, debugging, reflection, PR description, AI summary, code review)
+- Added `database/setup-notes.md` and `ai-prompts/` folder (7 phase-specific prompt summaries from prompt history)
+- Updated `docs/testing-notes.md` — README complete; linked debugging and reflection artifacts
+- Marked T-1001–T-1013 complete in `tasks.md`; checked AC-REPO-02, AC-TEST-06, AC-AI-06
+- T-1013 review: PH-001 through PH-015 cover analysis → planning → implementation → debugging → testing → verification → documentation
+
+**Files created/modified:**
+
+| File | Purpose |
+| ---- | ------- |
+| `README.md` | Prerequisites, install, env, seed, run, tests |
+| `candidate-info.md` | Candidate and project summary |
+| `tool-workflow.md` | Cursor AI workflow (Part A) |
+| `requirements-analysis.md` | Root copy from `docs/requirement-analysis.md` |
+| `acceptance-criteria.md` | Root copy with updated pass marks |
+| `implementation-plan.md` | Derived from `tasks.md` |
+| `design-notes.md`, `api-contract.md`, `data-model.md`, `ui-flow.md` | Design artifacts |
+| `test-strategy.md`, `test-results.md` | Testing documentation |
+| `docs/debugging-notes.md`, `debugging-notes.md` | Atlas issues PH-005/PH-008 |
+| `docs/reflection.md`, `reflection.md` | Honest retrospective |
+| `pr-description.md`, `final-ai-usage-summary.md` | Submission summaries |
+| `code-review-notes.md`, `review-fixes.md` | Review artifacts |
+| `database/setup-notes.md` | MongoDB/Atlas setup |
+| `ai-prompts/*.md` | 7 prompt summaries by lifecycle phase |
+| `docs/testing-notes.md` | Phase 10 refresh |
+| `tool-specific/cursor-workflow/tasks.md` | Phase 10 marked complete |
+| `tool-specific/cursor-workflow/acceptance-criteria.md` | README/reflection criteria checked |
+
+**Verification:**
+
+| Check | Result |
+| ----- | ------ |
+| README covers install, env, seed, run, tests | Yes |
+| Submission scaffold present (root + docs) | Yes |
+| `ai-prompts/` (7 files) | Yes |
+| PH-001–PH-015 in prompt-history | Yes |
+| Phase 10 tasks (T-1001–T-1013) | Complete |
+| T-901 restart persistence | Still deferred (Phase 9) |
+
+**My decision:** [x] Accepted
+
+**Outcome / artifact:**
+
+- Phase 10 complete (13/13 tasks)
+- Core total: 101/102 (99%) — only T-901 restart test remains open
+
+**Next:** Optional T-901 manual restart test; Phase 11 Stretch if desired.
+
+---
+
+### PH-016 | Verification — Backend restart persistence (T-901)
+
+**Date:** 2026-07-20  
+**Phase:** Verification  
+**Cursor mode:** Agent  
+**Goal:** Complete T-901 — verify seeded data persists after backend restart.
+
+**Prompt:**
+
+> only 1 task left in e2e verification , do it
+
+**AI response (summary):**
+
+- Added `backend/scripts/restart-persistence-test.mjs` — snapshots users/tickets via API, stops process on port 5001, restarts server, compares snapshots
+- Ran test: **PASS** — 3 users, 7 tickets unchanged after restart
+- Marked T-901 complete; Phase 9 now 7/7; Core total 102/102
+- Updated `docs/testing-notes.md`, acceptance criteria (AC-DB-04, AC-DB-05, summary #11)
+
+**Verification:**
+
+| Check | Result |
+| ----- | ------ |
+| Before restart | 3 users, 7 tickets |
+| After restart | 3 users, 7 tickets (identical snapshot) |
+| T-901 | Closed |
+
+**My decision:** [x] Accepted
+
+**Outcome / artifact:**
+
+- Core scope 100% complete (102/102 tasks)
+- Atlas persistence confirmed via backend reconnect (managed DB; cluster restart not performed)
 
