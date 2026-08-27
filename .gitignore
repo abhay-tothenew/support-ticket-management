@@ -2,6 +2,10 @@
 .env
 node_modules
 .cursorrules
-.cursor
+.cursor/*
+!.cursor/environment.json
+!.cursor/Dockerfile
+!.cursor/scripts/
+!.cursor/scripts/**
 .cursorignore
 .dev-ports.json
