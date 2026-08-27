@@ -1,0 +1,19 @@
+{
+  "name": "Support Ticket Management",
+  "build": {
+    "dockerfile": "Dockerfile",
+    "context": "."
+  },
+  "install": "./.cursor/scripts/install.sh",
+  "start": "./.cursor/scripts/start-mongodb.sh",
+  "terminals": [
+    {
+      "name": "backend",
+      "command": "cd backend && npm run dev"
+    },
+    {
+      "name": "frontend",
+      "command": "cd frontend && npm run dev"
+    }
+  ]
+}
